@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fuchi · La historia del fútbol en tus manos</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><circle cx=%2212%22 cy=%2212%22 r=%2211%22 fill=%22%232D6A2D%22/><path d=%22M11 7.5v9l7-4.5-7-4.5z%22 fill=%22white%22/></svg>" />
+
+<!-- React 18 + ReactDOM (UMD builds) -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0A0A0A;
+    --gray-900: #111111;
+    --gray-800: #1A1A1A;
+    --gray-700: #2A2A2A;
+    --gray-600: #3A3A3A;
+    --gray-500: #666666;
+    --gray-400: #888888;
+    --gray-300: #AAAAAA;
+    --white: #FFFFFF;
+    --green: #2D6A2D;
+    --green-light: #3D8B3D;
+    --green-glow: rgba(45,106,45,0.3);
+    --gold: #C9A227;
+    --gold-light: #E8C84A;
+    --gold-glow: rgba(201,162,39,0.3);
+    --red: #C0392B;
+    --surface: #141414;
+    --surface-2: #1E1E1E;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.16);
+    --text-primary: #FFFFFF;
+    --text-secondary: #AAAAAA;
+    --text-muted: #666666;
+  }
+
+  .light-mode {
+    --black: #F8F9FA;
+    --gray-900: #F0F0F0;
+    --gray-800: #E5E5E5;
+    --gray-700: #CCCCCC;
+    --gray-600: #AAAAAA;
+    --gray-500: #888888;
+    --gray-400: #666666;
+    --gray-300: #444444;
+    --white: #111111;
+    --surface: #FFFFFF;
+    --surface-2: #F5F5F5;
+    --border: rgba(0,0,0,0.08);
+    --border-hover: rgba(0,0,0,0.16);
+    --text-primary: #111111;
+    --text-secondary: #555555;
+    --text-muted: #888888;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--black);
+    color: var(--text-primary);
+    min-height: 100vh;
+    transition: background 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+  }
+
+  #root, .fuchi-app { min-height: 100vh; }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--gray-900); }
+  ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 3px; }
+
+  .font-display { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes shimmer { 0% { background-position: -1000px 0; } 100% { background-position: 1000px 0; } }
+  @keyframes netMove { 0% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-8px) translateX(5px); } 100% { transform: translateY(0) translateX(0); } }
+  @keyframes glowPulse { 0%,100% { box-shadow: 0 0 20px var(--gold-glow); } 50% { box-shadow: 0 0 40px var(--gold-glow), 0 0 60px var(--gold-glow); } }
+  @keyframes countUp { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+  .animate-fadeIn { animation: fadeIn 0.5s ease forwards; }
+  .animate-slideIn { animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: 8px; border: none; cursor: pointer;
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14px;
+    transition: all 0.2s ease; text-decoration: none; white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--green); color: white; }
+  .btn-primary:hover:not(:disabled) { background: var(--green-light); transform: translateY(-1px); box-shadow: 0 8px 24px var(--green-glow); }
+  .btn-gold { background: var(--gold); color: #000; }
+  .btn-gold:hover:not(:disabled) { background: var(--gold-light); transform: translateY(-1px); box-shadow: 0 8px 24px var(--gold-glow); }
+  .btn-outline { background: transparent; color: var(--text-primary); border: 1px solid var(--border-hover); }
+  .btn-outline:hover:not(:disabled) { border-color: var(--green); color: var(--green); background: var(--green-glow); }
+  .btn-ghost { background: transparent; color: var(--text-secondary); padding: 8px; border-radius: 8px; }
+  .btn-ghost:hover { background: var(--gray-800); color: var(--text-primary); }
+  .btn-sm { padding: 8px 16px; font-size: 13px; }
+  .btn-lg { padding: 16px 32px; font-size: 16px; border-radius: 10px; }
+  .btn-full { width: 100%; justify-content: center; }
+
+  .input-field {
+    width: 100%; padding: 12px 16px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text-primary); font-family: 'Inter', sans-serif;
+    font-size: 14px; outline: none; transition: all 0.2s;
+  }
+  .input-field:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-glow); }
+  .input-field::placeholder { color: var(--text-muted); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; transition: all 0.3s ease;
+  }
+  .card:hover { border-color: var(--border-hover); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .badge-gold { background: rgba(201,162,39,0.15); color: var(--gold); border: 1px solid rgba(201,162,39,0.3); }
+  .badge-green { background: rgba(45,106,45,0.15); color: #4CAF50; border: 1px solid rgba(45,106,45,0.3); }
+  .badge-red { background: rgba(192,57,43,0.15); color: #E74C3C; border: 1px solid rgba(192,57,43,0.3); }
+  .badge-white { background: rgba(255,255,255,0.1); color: var(--text-secondary); border: 1px solid var(--border); }
+
+  .section-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--green); margin-bottom: 8px;
+  }
+  .section-tag::before { content: ''; width: 20px; height: 2px; background: var(--green); }
+
+  .stars { display: flex; gap: 2px; }
+  .star-filled { color: var(--gold); }
+  .star-empty { color: var(--gray-600); }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px); z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 18px; min-width: 280px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .toast-success { border-left: 3px solid var(--green); }
+  .toast-info { border-left: 3px solid var(--gold); }
+
+  input[type=range] { appearance: none; -webkit-appearance: none; -moz-appearance: none; width: 100%; height: 4px; background: var(--gray-700); border-radius: 2px; outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: var(--green); border-radius: 50%; cursor: pointer; }
+
+  @media (max-width: 768px) {
+    .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .hide-mobile { display: none !important; }
+    .mobile-full { width: 100% !important; }
+  }
+  @media (max-width: 480px) {
+    .product-grid { grid-template-columns: 1fr; }
+  }
+
+  .net-pattern {
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 30px, rgba(255,255,255,0.03) 30px, rgba(255,255,255,0.03) 31px),
+      repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(255,255,255,0.03) 30px, rgba(255,255,255,0.03) 31px);
+  }
+
+  .gradient-text { background: linear-gradient(135deg, var(--gold), #FFF5CC); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .gradient-text-green { background: linear-gradient(135deg, var(--green-light), #80C880); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+  .hero-section {
+    min-height: 100vh; position: relative; display: flex; align-items: center;
+    background: linear-gradient(135deg, #0A0A0A 0%, #0D1A0D 50%, #0A1008 100%);
+    overflow: hidden;
+  }
+  .hero-accent { position: absolute; border-radius: 50%; filter: blur(120px); pointer-events: none; }
+
+  .product-card { position: relative; cursor: pointer; }
+  .product-card .overlay-actions {
+    position: absolute; top: 12px; right: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+    opacity: 0; transform: translateX(10px);
+    transition: all 0.3s ease;
+  }
+  .product-card:hover .overlay-actions { opacity: 1; transform: translateX(0); }
+  .product-card .img-wrapper { overflow: hidden; aspect-ratio: 1; }
+  .product-card .img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+  .product-card:hover .img-wrapper img { transform: scale(1.08); }
+
+  .sidebar { background: var(--surface); border-left: 1px solid var(--border); }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; max-width: 90vw; max-height: 85vh; overflow-y: auto; }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; background: rgba(10,10,10,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+  .light-mode nav { background: rgba(255,255,255,0.85); }
+
+  footer { background: var(--gray-900); border-top: 1px solid var(--border); }
+
+  .scroll-row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  .scroll-row::-webkit-scrollbar { height: 3px; }
+  .scroll-row::-webkit-scrollbar-thumb { background: var(--green); }
+
+  .tab-nav { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 24px; overflow-x: auto; }
+  .tab-btn { padding: 12px 20px; font-size: 14px; font-weight: 500; color: var(--text-secondary); background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.2s; margin-bottom: -1px; white-space: nowrap; }
+  .tab-btn.active { color: var(--green); border-bottom-color: var(--green); }
+  .tab-btn:hover:not(.active) { color: var(--text-primary); }
+
+  .chip { padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .chip.active { background: var(--green); color: white; border-color: var(--green); }
+  .chip:hover:not(.active) { border-color: var(--green); color: var(--green); }
+
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+
+  .loader { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+  .review-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+
+  /* Pantalla de carga inicial mientras Babel compila el JSX */
+  #initial-loader {
+    position: fixed; inset: 0; background: #0A0A0A; z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  }
+  #initial-loader .spin { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.1); border-top-color: #2D6A2D; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  #initial-loader span { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: white; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+
+<div id="initial-loader">
+  <div class="spin"></div>
+  <span>FUCHI</span>
+</div>
+
+<div id="root"></div>
+
+<!-- JSX precompilado a JavaScript (React.createElement). Ya no se necesita Babel en el navegador. -->
+<script>
+"use strict";
+// ============================================================
+// FUCHI - E-commerce de Fútbol | App Principal (versión HTML)
+// React + ReactDOM cargados por CDN, JSX compilado en el navegador con Babel standalone.
+// Iconos: set propio de SVG inline (reemplaza lucide-react, que requiere un bundler).
+// ============================================================
+const { useState, useEffect, useCallback, useMemo, useContext, createContext, useRef } = React;
+// ------------------------------------------------------------
+// ICONOS (SVG inline, API compatible con el uso de lucide-react del diseño original)
+// ------------------------------------------------------------
+function makeIcon(paths) {
+    return function Icon({ size = 18, color = 'currentColor', fill = 'none', style, ...rest }) {
+        return (React.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: color, strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", style: style, ...rest }, paths(fill)));
+    };
+}
+const ShoppingCart = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("circle", { cx: "9", cy: "21", r: "1" }),
+    React.createElement("circle", { cx: "20", cy: "21", r: "1" }),
+    React.createElement("path", { d: "M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" }))));
+const Heart = makeIcon((fill) => (React.createElement("path", { fill: fill === 'none' ? 'none' : fill, d: "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" })));
+const Search = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("circle", { cx: "11", cy: "11", r: "8" }),
+    React.createElement("path", { d: "M21 21l-4.35-4.35" }))));
+const User = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("path", { d: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" }),
+    React.createElement("circle", { cx: "12", cy: "7", r: "4" }))));
+const Menu = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("line", { x1: "3", y1: "12", x2: "21", y2: "12" }),
+    React.createElement("line", { x1: "3", y1: "6", x2: "21", y2: "6" }),
+    React.createElement("line", { x1: "3", y1: "18", x2: "21", y2: "18" }))));
+const X = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("line", { x1: "18", y1: "6", x2: "6", y2: "18" }),
+    React.createElement("line", { x1: "6", y1: "6", x2: "18", y2: "18" }))));
+const Star = makeIcon((fill) => (React.createElement("polygon", { fill: fill === 'none' ? 'none' : fill, points: "12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" })));
+const ChevronRight = makeIcon(() => (React.createElement("polyline", { points: "9 18 15 12 9 6" })));
+const ChevronLeft = makeIcon(() => (React.createElement("polyline", { points: "15 18 9 12 15 6" })));
+const Package = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("line", { x1: "16.5", y1: "9.4", x2: "7.5", y2: "4.21" }),
+    React.createElement("path", { d: "M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" }),
+    React.createElement("polyline", { points: "3.27 6.96 12 12.01 20.73 6.96" }),
+    React.createElement("line", { x1: "12", y1: "22.08", x2: "12", y2: "12" }))));
+const Clock = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("circle", { cx: "12", cy: "12", r: "10" }),
+    React.createElement("polyline", { points: "12 6 12 12 16 14" }))));
+const Filter = makeIcon(() => (React.createElement("polygon", { points: "22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" })));
+const ArrowRight = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("line", { x1: "5", y1: "12", x2: "19", y2: "12" }),
+    React.createElement("polyline", { points: "12 5 19 12 12 19" }))));
+const Bell = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("path", { d: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" }),
+    React.createElement("path", { d: "M13.73 21a2 2 0 0 1-3.46 0" }))));
+const Sun = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("circle", { cx: "12", cy: "12", r: "5" }),
+    React.createElement("line", { x1: "12", y1: "1", x2: "12", y2: "3" }),
+    React.createElement("line", { x1: "12", y1: "21", x2: "12", y2: "23" }),
+    React.createElement("line", { x1: "4.22", y1: "4.22", x2: "5.64", y2: "5.64" }),
+    React.createElement("line", { x1: "18.36", y1: "18.36", x2: "19.78", y2: "19.78" }),
+    React.createElement("line", { x1: "1", y1: "12", x2: "3", y2: "12" }),
+    React.createElement("line", { x1: "21", y1: "12", x2: "23", y2: "12" }),
+    React.createElement("line", { x1: "4.22", y1: "19.78", x2: "5.64", y2: "18.36" }),
+    React.createElement("line", { x1: "18.36", y1: "5.64", x2: "19.78", y2: "4.22" }))));
+const Moon = makeIcon(() => (React.createElement("path", { d: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" })));
+const LogOut = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" }),
+    React.createElement("polyline", { points: "16 17 21 12 16 7" }),
+    React.createElement("line", { x1: "21", y1: "12", x2: "9", y2: "12" }))));
+const Settings = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("circle", { cx: "12", cy: "12", r: "3" }),
+    React.createElement("path", { d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" }))));
+const MapPin = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("path", { d: "M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z" }),
+    React.createElement("circle", { cx: "12", cy: "10", r: "3" }))));
+const TrendingUp = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("polyline", { points: "23 6 13.5 15.5 8.5 10.5 1 18" }),
+    React.createElement("polyline", { points: "17 6 23 6 23 12" }))));
+const Eye = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("path", { d: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" }),
+    React.createElement("circle", { cx: "12", cy: "12", r: "3" }))));
+const Plus = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("line", { x1: "12", y1: "5", x2: "12", y2: "19" }),
+    React.createElement("line", { x1: "5", y1: "12", x2: "19", y2: "12" }))));
+const Minus = makeIcon(() => (React.createElement("line", { x1: "5", y1: "12", x2: "19", y2: "12" })));
+const Trash2 = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("polyline", { points: "3 6 5 6 21 6" }),
+    React.createElement("path", { d: "M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v2" }),
+    React.createElement("line", { x1: "10", y1: "11", x2: "10", y2: "17" }),
+    React.createElement("line", { x1: "14", y1: "11", x2: "14", y2: "17" }))));
+const CreditCard = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("rect", { x: "1", y: "4", width: "22", height: "16", rx: "2" }),
+    React.createElement("line", { x1: "1", y1: "10", x2: "23", y2: "10" }))));
+const Smartphone = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("rect", { x: "5", y: "2", width: "14", height: "20", rx: "2" }),
+    React.createElement("line", { x1: "12", y1: "18", x2: "12.01", y2: "18" }))));
+const Building2 = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("path", { d: "M6 22V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v18" }),
+    React.createElement("path", { d: "M2 22h20" }),
+    React.createElement("path", { d: "M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1" }))));
+const Check = makeIcon(() => (React.createElement("polyline", { points: "20 6 9 17 4 12" })));
+const Upload = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }),
+    React.createElement("polyline", { points: "17 8 12 3 7 8" }),
+    React.createElement("line", { x1: "12", y1: "3", x2: "12", y2: "15" }))));
+const BarChart2 = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("line", { x1: "18", y1: "20", x2: "18", y2: "10" }),
+    React.createElement("line", { x1: "12", y1: "20", x2: "12", y2: "4" }),
+    React.createElement("line", { x1: "6", y1: "20", x2: "6", y2: "14" }))));
+const Edit = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("path", { d: "M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" }),
+    React.createElement("path", { d: "M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" }))));
+const Tag = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("path", { d: "M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" }),
+    React.createElement("line", { x1: "7", y1: "7", x2: "7.01", y2: "7" }))));
+const Award = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("circle", { cx: "12", cy: "8", r: "7" }),
+    React.createElement("polyline", { points: "8.21 13.89 7 23 12 20 17 23 15.79 13.88" }))));
+const Globe = makeIcon(() => (React.createElement(React.Fragment, null,
+    React.createElement("circle", { cx: "12", cy: "12", r: "10" }),
+    React.createElement("line", { x1: "2", y1: "12", x2: "22", y2: "12" }),
+    React.createElement("path", { d: "M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" }))));
+const Zap = makeIcon((fill) => (React.createElement("polygon", { fill: fill === 'none' ? 'none' : fill, points: "13 2 3 14 12 14 11 22 21 10 12 10 13 2" })));
+const Shield = makeIcon(() => (React.createElement("path", { d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" })));
+// ============================================================
+// CONTEXTO GLOBAL
+// ============================================================
+const AppContext = createContext(null);
+// ============================================================
+// BASE DE DATOS SIMULADA
+// ============================================================
+// ============================================================
+// IMÁGENES DE PRODUCTOS
+// Gráficos temáticos embebidos (cargan siempre, sin internet).
+// PARA USAR TU PROPIA FOTO: reemplazá el valor de un id por la URL de tu
+// foto entre comillas. Ej:  1: "https://...tu-foto.jpg",  o un archivo local
+// que esté junto a este HTML:  1: "fotos/argentina86.jpg",
+// ============================================================
+const IMG = {
+    1: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2375AADB%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2375AADB%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3CclipPath%20id%3D%22jc%22%3E%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url(%23jc)%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22-34%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%2234%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22102%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22170%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22238%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22306%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22374%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22442%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22510%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22578%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%20%3Crect%20x%3D%22186%22%20y%3D%22448%22%20width%3D%22228%22%20height%3D%2218%22%20fill%3D%22%231A3C66%22%20opacity%3D%220.85%22%2F%3E%20%3C%2Fg%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22360%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%22150%22%20fill%3D%22%231A3C66%22%20opacity%3D%220.92%22%3E10%3C%2Ftext%3E%20%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%20fill%3D%22none%22%20stroke%3D%22%231A3C66%22%20stroke-width%3D%227%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M255%20152%20Q300%20200%20345%20152%22%20fill%3D%22none%22%20stroke%3D%22%231A3C66%22%20stroke-width%3D%229%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2238%22%20letter-spacing%3D%222%22%20fill%3D%22%239FD0FF%22%3EARGENTINA%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E1986%3C%2Ftext%3E%3C%2Fsvg%3E", // Lucía Ramírez
+    2: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F7D417%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F7D417%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3CclipPath%20id%3D%22jc%22%3E%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url(%23jc)%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23FFD400%22%2F%3E%20%3Crect%20x%3D%22186%22%20y%3D%22448%22%20width%3D%22228%22%20height%3D%2218%22%20fill%3D%22%231E8C3A%22%20opacity%3D%220.85%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%20fill%3D%22none%22%20stroke%3D%22%231E8C3A%22%20stroke-width%3D%227%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M255%20152%20Q300%20200%20345%20152%22%20fill%3D%22none%22%20stroke%3D%22%231E8C3A%22%20stroke-width%3D%229%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2246%22%20letter-spacing%3D%222%22%20fill%3D%22%23FFE45C%22%3EBRASIL%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E1970%3C%2Ftext%3E%3C%2Fsvg%3E", // Santiago Pérez
+    3: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23E60026%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23E60026%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3CclipPath%20id%3D%22jc%22%3E%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url(%23jc)%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23111114%22%2F%3E%3Crect%20x%3D%22-34%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23E60026%22%2F%3E%3Crect%20x%3D%2234%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23E60026%22%2F%3E%3Crect%20x%3D%22102%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23E60026%22%2F%3E%3Crect%20x%3D%22170%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23E60026%22%2F%3E%3Crect%20x%3D%22238%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23E60026%22%2F%3E%3Crect%20x%3D%22306%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23E60026%22%2F%3E%3Crect%20x%3D%22374%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23E60026%22%2F%3E%3Crect%20x%3D%22442%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23E60026%22%2F%3E%3Crect%20x%3D%22510%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23E60026%22%2F%3E%3Crect%20x%3D%22578%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23E60026%22%2F%3E%20%3Crect%20x%3D%22186%22%20y%3D%22448%22%20width%3D%22228%22%20height%3D%2218%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.85%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%227%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M255%20152%20Q300%20200%20345%20152%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%229%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2246%22%20letter-spacing%3D%222%22%20fill%3D%22%23FF5C73%22%3EAC%20MILAN%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E1994%3C%2Ftext%3E%3C%2Fsvg%3E", // Valentina Cruz
+    4: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23DC052D%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23DC052D%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3CclipPath%20id%3D%22jc%22%3E%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url(%23jc)%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23DC052D%22%2F%3E%20%3Crect%20x%3D%22186%22%20y%3D%22448%22%20width%3D%22228%22%20height%3D%2218%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.85%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%227%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M255%20152%20Q300%20200%20345%20152%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%229%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2246%22%20letter-spacing%3D%222%22%20fill%3D%22%23FF5C77%22%3EBAYERN%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E1974%3C%2Ftext%3E%3C%2Fsvg%3E", // Bayern München 1974 – Rojo Clásico
+    5: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23C9A227%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23C9A227%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3CclipPath%20id%3D%22jc%22%3E%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url(%23jc)%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23F4F4F6%22%2F%3E%20%3Crect%20x%3D%22186%22%20y%3D%22448%22%20width%3D%22228%22%20height%3D%2218%22%20fill%3D%22%23C9A227%22%20opacity%3D%220.85%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%227%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M255%20152%20Q300%20200%20345%20152%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%229%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2238%22%20letter-spacing%3D%222%22%20fill%3D%22%23E8C84A%22%3EREAL%20MADRID%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E2024%3C%2Ftext%3E%3C%2Fsvg%3E", // Real Madrid 2023/24 – Champions
+    6: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23A50044%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23A50044%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3CclipPath%20id%3D%22jc%22%3E%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url(%23jc)%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23004D98%22%2F%3E%3Crect%20x%3D%22-34%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23A50044%22%2F%3E%3Crect%20x%3D%2234%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23A50044%22%2F%3E%3Crect%20x%3D%22102%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23A50044%22%2F%3E%3Crect%20x%3D%22170%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23A50044%22%2F%3E%3Crect%20x%3D%22238%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23A50044%22%2F%3E%3Crect%20x%3D%22306%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23A50044%22%2F%3E%3Crect%20x%3D%22374%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23A50044%22%2F%3E%3Crect%20x%3D%22442%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23A50044%22%2F%3E%3Crect%20x%3D%22510%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23A50044%22%2F%3E%3Crect%20x%3D%22578%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%23A50044%22%2F%3E%20%3Crect%20x%3D%22186%22%20y%3D%22448%22%20width%3D%22228%22%20height%3D%2218%22%20fill%3D%22%23F7C948%22%20opacity%3D%220.85%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23F7C948%22%20stroke-width%3D%227%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M255%20152%20Q300%20200%20345%20152%22%20fill%3D%22none%22%20stroke%3D%22%23F7C948%22%20stroke-width%3D%229%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2238%22%20letter-spacing%3D%222%22%20fill%3D%22%23F7C948%22%3EBARCELONA%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E2011%3C%2Ftext%3E%3C%2Fsvg%3E", // Barcelona 2010/11 – La Manija
+    7: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23DA291C%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23DA291C%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3CclipPath%20id%3D%22jc%22%3E%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url(%23jc)%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23DA291C%22%2F%3E%20%3Crect%20x%3D%22186%22%20y%3D%22448%22%20width%3D%22228%22%20height%3D%2218%22%20fill%3D%22%23FBE122%22%20opacity%3D%220.85%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23FBE122%22%20stroke-width%3D%227%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M255%20152%20Q300%20200%20345%20152%22%20fill%3D%22none%22%20stroke%3D%22%23FBE122%22%20stroke-width%3D%229%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2238%22%20letter-spacing%3D%222%22%20fill%3D%22%23FF6A5C%22%3EMAN%20UNITED%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E1999%3C%2Ftext%3E%3C%2Fsvg%3E", // Manchester United 1999 – Treble
+    8: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%232455C9%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%232455C9%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3CclipPath%20id%3D%22jc%22%3E%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url(%23jc)%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%231A2C6B%22%2F%3E%20%3Crect%20x%3D%22186%22%20y%3D%22448%22%20width%3D%22228%22%20height%3D%2218%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.85%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%227%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M255%20152%20Q300%20200%20345%20152%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%229%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2246%22%20letter-spacing%3D%222%22%20fill%3D%22%237FA0FF%22%3EFRANCIA%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E2018%3C%2Ftext%3E%3C%2Fsvg%3E", // Francia 2018 – Campeones del Mundo
+    9: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23BBBBBB%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23BBBBBB%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3CclipPath%20id%3D%22jc%22%3E%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url(%23jc)%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23F4F4F6%22%2F%3E%3Crect%20x%3D%22-34%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2315151A%22%2F%3E%3Crect%20x%3D%2234%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2315151A%22%2F%3E%3Crect%20x%3D%22102%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2315151A%22%2F%3E%3Crect%20x%3D%22170%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2315151A%22%2F%3E%3Crect%20x%3D%22238%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2315151A%22%2F%3E%3Crect%20x%3D%22306%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2315151A%22%2F%3E%3Crect%20x%3D%22374%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2315151A%22%2F%3E%3Crect%20x%3D%22442%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2315151A%22%2F%3E%3Crect%20x%3D%22510%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2315151A%22%2F%3E%3Crect%20x%3D%22578%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2315151A%22%2F%3E%20%3Crect%20x%3D%22186%22%20y%3D%22448%22%20width%3D%22228%22%20height%3D%2218%22%20fill%3D%22%2315151A%22%20opacity%3D%220.85%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%20fill%3D%22none%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%227%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M255%20152%20Q300%20200%20345%20152%22%20fill%3D%22none%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%229%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2246%22%20letter-spacing%3D%222%22%20fill%3D%22%23FFFFFF%22%3EJUVENTUS%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E2019%3C%2Ftext%3E%3C%2Fsvg%3E", // Juventus x Palace – Collab Limitada
+    10: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%232455C9%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%232455C9%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3CclipPath%20id%3D%22jc%22%3E%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url(%23jc)%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230A1E4A%22%2F%3E%3Crect%20x%3D%22276%22%20y%3D%220%22%20width%3D%2248%22%20height%3D%22600%22%20fill%3D%22%23E30613%22%2F%3E%20%3Crect%20x%3D%22266%22%20y%3D%220%22%20width%3D%2210%22%20height%3D%22600%22%20fill%3D%22%23FFFFFF%22%2F%3E%20%3Crect%20x%3D%22324%22%20y%3D%220%22%20width%3D%2210%22%20height%3D%22600%22%20fill%3D%22%23FFFFFF%22%2F%3E%20%3Crect%20x%3D%22186%22%20y%3D%22448%22%20width%3D%22228%22%20height%3D%2218%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.85%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%227%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M255%20152%20Q300%20200%20345%20152%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%229%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2246%22%20letter-spacing%3D%222%22%20fill%3D%22%237FA0FF%22%3EPSG%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E2020%3C%2Ftext%3E%3C%2Fsvg%3E", // PSG x Air Jordan – Edición Especial
+    11: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%232D6A2D%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%232D6A2D%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22248%22%20r%3D%22158%22%20fill%3D%22%23FAFAFA%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%20%3Cpolygon%20points%3D%22300.0%2C196.0%20349.5%2C231.9%20330.6%2C290.1%20269.4%2C290.1%20250.5%2C231.9%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22300.0%22%20y2%3D%22186.0%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22317.6%2C115.7%20328.5%2C149.3%20300.0%2C170.0%20271.5%2C149.3%20282.4%2C115.7%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22359.0%22%20y2%3D%22228.8%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22431.2%2C223.9%20402.7%2C244.6%20374.2%2C223.9%20385.1%2C190.4%20420.3%2C190.4%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22336.4%22%20y2%3D%22298.2%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22363.5%2C365.4%20334.9%2C344.6%20345.8%2C311.1%20381.1%2C311.1%20392.0%2C344.6%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22263.6%22%20y2%3D%22298.2%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22208.0%2C344.6%20218.9%2C311.1%20254.2%2C311.1%20265.1%2C344.6%20236.5%2C365.4%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22241.0%22%20y2%3D%22228.8%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22179.7%2C190.4%20214.9%2C190.4%20225.8%2C223.9%20197.3%2C244.6%20168.8%2C223.9%22%20fill%3D%22%2315151A%22%2F%3E%20%3Ccircle%20cx%3D%22300%22%20cy%3D%22248%22%20r%3D%22158%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20opacity%3D%220.15%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2246%22%20letter-spacing%3D%222%22%20fill%3D%22%23E8C84A%22%3ETELSTAR%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E1970%3C%2Ftext%3E%3C%2Fsvg%3E", // Telstar 1970 – Réplica México
+    12: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%232D6A2D%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%232D6A2D%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22248%22%20r%3D%22158%22%20fill%3D%22%23FAFAFA%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%20%3Cpolygon%20points%3D%22300.0%2C196.0%20349.5%2C231.9%20330.6%2C290.1%20269.4%2C290.1%20250.5%2C231.9%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22300.0%22%20y2%3D%22186.0%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22317.6%2C115.7%20328.5%2C149.3%20300.0%2C170.0%20271.5%2C149.3%20282.4%2C115.7%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22359.0%22%20y2%3D%22228.8%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22431.2%2C223.9%20402.7%2C244.6%20374.2%2C223.9%20385.1%2C190.4%20420.3%2C190.4%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22336.4%22%20y2%3D%22298.2%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22363.5%2C365.4%20334.9%2C344.6%20345.8%2C311.1%20381.1%2C311.1%20392.0%2C344.6%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22263.6%22%20y2%3D%22298.2%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22208.0%2C344.6%20218.9%2C311.1%20254.2%2C311.1%20265.1%2C344.6%20236.5%2C365.4%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22241.0%22%20y2%3D%22228.8%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22179.7%2C190.4%20214.9%2C190.4%20225.8%2C223.9%20197.3%2C244.6%20168.8%2C223.9%22%20fill%3D%22%2315151A%22%2F%3E%20%3Ccircle%20cx%3D%22300%22%20cy%3D%22248%22%20r%3D%22158%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20opacity%3D%220.15%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2246%22%20letter-spacing%3D%222%22%20fill%3D%22%23E8C84A%22%3ETANGO%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E1982%3C%2Ftext%3E%3C%2Fsvg%3E", // Tango España 1982 – Réplica Oficial
+    13: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%232D6A2D%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%232D6A2D%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22248%22%20r%3D%22158%22%20fill%3D%22%23FAFAFA%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%20%3Cpolygon%20points%3D%22300.0%2C196.0%20349.5%2C231.9%20330.6%2C290.1%20269.4%2C290.1%20250.5%2C231.9%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22300.0%22%20y2%3D%22186.0%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22317.6%2C115.7%20328.5%2C149.3%20300.0%2C170.0%20271.5%2C149.3%20282.4%2C115.7%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22359.0%22%20y2%3D%22228.8%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22431.2%2C223.9%20402.7%2C244.6%20374.2%2C223.9%20385.1%2C190.4%20420.3%2C190.4%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22336.4%22%20y2%3D%22298.2%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22363.5%2C365.4%20334.9%2C344.6%20345.8%2C311.1%20381.1%2C311.1%20392.0%2C344.6%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22263.6%22%20y2%3D%22298.2%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22208.0%2C344.6%20218.9%2C311.1%20254.2%2C311.1%20265.1%2C344.6%20236.5%2C365.4%22%20fill%3D%22%2315151A%22%2F%3E%3Cline%20x1%3D%22300%22%20y1%3D%22248%22%20x2%3D%22241.0%22%20y2%3D%22228.8%22%20stroke%3D%22%2315151A%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22179.7%2C190.4%20214.9%2C190.4%20225.8%2C223.9%20197.3%2C244.6%20168.8%2C223.9%22%20fill%3D%22%2315151A%22%2F%3E%20%3Ccircle%20cx%3D%22300%22%20cy%3D%22248%22%20r%3D%22158%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20opacity%3D%220.15%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2246%22%20letter-spacing%3D%222%22%20fill%3D%22%23E8C84A%22%3EAZTECA%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E1986%3C%2Ftext%3E%3C%2Fsvg%3E", // Azteca 1986 – Pelota de Maradona
+    14: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23C8102E%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23C8102E%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%20transform%3D%22rotate(-8%20300%20250)%22%3E%20%3Crect%20x%3D%22120%22%20y%3D%22190%22%20width%3D%22360%22%20height%3D%22120%22%20rx%3D%2210%22%20fill%3D%22%23C8102E%22%2F%3E%20%3Crect%20x%3D%22120%22%20y%3D%22206%22%20width%3D%22360%22%20height%3D%2214%22%20fill%3D%22%23F7C948%22%2F%3E%20%3Crect%20x%3D%22120%22%20y%3D%22280%22%20width%3D%22360%22%20height%3D%2214%22%20fill%3D%22%23F7C948%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22262%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2240%22%20letter-spacing%3D%223%22%20fill%3D%22%23FFFFFF%22%3ELIVERPOOL%3C%2Ftext%3E%20%3Crect%20x%3D%22126%22%20y%3D%22310%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22166%22%20y%3D%22310%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22206%22%20y%3D%22310%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22246%22%20y%3D%22310%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22286%22%20y%3D%22310%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22326%22%20y%3D%22310%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22366%22%20y%3D%22310%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22406%22%20y%3D%22310%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22446%22%20y%3D%22310%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%20%3Crect%20x%3D%22126%22%20y%3D%22156%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22166%22%20y%3D%22156%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22206%22%20y%3D%22156%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22246%22%20y%3D%22156%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22286%22%20y%3D%22156%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22326%22%20y%3D%22156%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22366%22%20y%3D%22156%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22406%22%20y%3D%22156%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%22446%22%20y%3D%22156%22%20width%3D%2220%22%20height%3D%2234%22%20fill%3D%22%23C8102E%22%2F%3E%20%3C%2Fg%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2238%22%20letter-spacing%3D%222%22%20fill%3D%22%23E8C84A%22%3ELIVERPOOL%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E2023%3C%2Ftext%3E%3C%2Fsvg%3E", // Bufanda Liverpool FC – Edición Anfield
+    15: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23C9A227%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23C9A227%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%3E%20%3Crect%20x%3D%22190%22%20y%3D%22120%22%20width%3D%22220%22%20height%3D%22300%22%20rx%3D%226%22%20fill%3D%22%2315151A%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%224%22%2F%3E%20%3Crect%20x%3D%22206%22%20y%3D%22136%22%20width%3D%22188%22%20height%3D%22120%22%20fill%3D%22%231E2A1E%22%2F%3E%20%3Cpath%20d%3D%22M300%20160%20l16%2034%2038%204%20-28%2026%208%2038%20-34%20-20%20-34%2020%208%20-38%20-28%20-26%2038%20-4%20z%22%20fill%3D%22%23C9A227%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22300%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2222%22%20fill%3D%22%23C9A227%22%20letter-spacing%3D%221%22%3ECHAMPIONS%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2216%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.8%22%20letter-spacing%3D%223%22%3ELEAGUE%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22386%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2234%22%20fill%3D%22%23FFFFFF%22%3EFINAL%201994%3C%2Ftext%3E%20%3C%2Fg%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2230%22%20letter-spacing%3D%222%22%20fill%3D%22%23E8C84A%22%3ECHAMPIONS%2094%3C%2Ftext%3E%20%3C%2Fsvg%3E", // Poster Champions League Final 1994
+    16: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F2B705%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F2B705%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%3E%20%3Cpath%20d%3D%22M150%20300%20Q150%20150%20300%20150%20Q450%20150%20450%20300%20Z%22%20fill%3D%22%230A2A6B%22%2F%3E%20%3Cpath%20d%3D%22M150%20300%20Q300%20270%20450%20300%20L470%20340%20Q300%20312%20130%20340%20Z%22%20fill%3D%22%23F2B705%22%2F%3E%20%3Cellipse%20cx%3D%22300%22%20cy%3D%22150%22%20rx%3D%2214%22%20ry%3D%2210%22%20fill%3D%22%23F2B705%22%2F%3E%20%3Cpath%20d%3D%22M300%20150%20L300%20300%22%20stroke%3D%22%23072154%22%20stroke-width%3D%223%22%20opacity%3D%220.5%22%2F%3E%20%3Cpath%20d%3D%22M225%20156%20Q230%20230%20245%20298%22%20stroke%3D%22%23072154%22%20stroke-width%3D%223%22%20opacity%3D%220.4%22%20fill%3D%22none%22%2F%3E%20%3Cpath%20d%3D%22M375%20156%20Q370%20230%20355%20298%22%20stroke%3D%22%23072154%22%20stroke-width%3D%223%22%20opacity%3D%220.4%22%20fill%3D%22none%22%2F%3E%20%3C%2Fg%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2246%22%20letter-spacing%3D%222%22%20fill%3D%22%23E8C84A%22%3EBOCA%20JRS%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E2024%3C%2Ftext%3E%3C%2Fsvg%3E", // Gorra Boca Juniors – Xeneize Premium
+    17: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23C9A227%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23C9A227%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%3E%3Ccircle%20cx%3D%22190%22%20cy%3D%22180%22%20r%3D%2234%22%20fill%3D%22%2315151A%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22190%22%20cy%3D%22180%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%221.5%22%20opacity%3D%220.6%22%2F%3E%20%3Ctext%20x%3D%22190%22%20y%3D%22187%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2220%22%20fill%3D%22%23E8C84A%22%3E30%3C%2Ftext%3E%3Ccircle%20cx%3D%22268%22%20cy%3D%22180%22%20r%3D%2234%22%20fill%3D%22%2315151A%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22268%22%20cy%3D%22180%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%221.5%22%20opacity%3D%220.6%22%2F%3E%20%3Ctext%20x%3D%22268%22%20y%3D%22187%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2220%22%20fill%3D%22%23E8C84A%22%3E50%3C%2Ftext%3E%3Ccircle%20cx%3D%22346%22%20cy%3D%22180%22%20r%3D%2234%22%20fill%3D%22%2315151A%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22346%22%20cy%3D%22180%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%221.5%22%20opacity%3D%220.6%22%2F%3E%20%3Ctext%20x%3D%22346%22%20y%3D%22187%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2220%22%20fill%3D%22%23E8C84A%22%3E70%3C%2Ftext%3E%3Ccircle%20cx%3D%22424%22%20cy%3D%22180%22%20r%3D%2234%22%20fill%3D%22%2315151A%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22424%22%20cy%3D%22180%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%221.5%22%20opacity%3D%220.6%22%2F%3E%20%3Ctext%20x%3D%22424%22%20y%3D%22187%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2220%22%20fill%3D%22%23E8C84A%22%3E86%3C%2Ftext%3E%3Ccircle%20cx%3D%22190%22%20cy%3D%22278%22%20r%3D%2234%22%20fill%3D%22%2315151A%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22190%22%20cy%3D%22278%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%221.5%22%20opacity%3D%220.6%22%2F%3E%20%3Ctext%20x%3D%22190%22%20y%3D%22285%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2220%22%20fill%3D%22%23E8C84A%22%3E94%3C%2Ftext%3E%3Ccircle%20cx%3D%22268%22%20cy%3D%22278%22%20r%3D%2234%22%20fill%3D%22%2315151A%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22268%22%20cy%3D%22278%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%221.5%22%20opacity%3D%220.6%22%2F%3E%20%3Ctext%20x%3D%22268%22%20y%3D%22285%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2220%22%20fill%3D%22%23E8C84A%22%3E06%3C%2Ftext%3E%3Ccircle%20cx%3D%22346%22%20cy%3D%22278%22%20r%3D%2234%22%20fill%3D%22%2315151A%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22346%22%20cy%3D%22278%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%221.5%22%20opacity%3D%220.6%22%2F%3E%20%3Ctext%20x%3D%22346%22%20y%3D%22285%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2220%22%20fill%3D%22%23E8C84A%22%3E14%3C%2Ftext%3E%3Ccircle%20cx%3D%22424%22%20cy%3D%22278%22%20r%3D%2234%22%20fill%3D%22%2315151A%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22424%22%20cy%3D%22278%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%221.5%22%20opacity%3D%220.6%22%2F%3E%20%3Ctext%20x%3D%22424%22%20y%3D%22285%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2220%22%20fill%3D%22%23E8C84A%22%3E22%3C%2Ftext%3E%3C%2Fg%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2238%22%20letter-spacing%3D%222%22%20fill%3D%22%23E8C84A%22%3EMUNDIALES%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E1930%20%E2%80%94%202022%3C%2Ftext%3E%3C%2Fsvg%3E", // Pin Colección Mundiales 1930-2022
+    18: "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20600%20600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2260%25%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2375AADB%22%20stop-opacity%3D%220.40%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2375AADB%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220.55%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%230E0E11%22%2F%3E%20%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3CclipPath%20id%3D%22jc%22%3E%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url(%23jc)%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22-34%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%2234%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22102%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22170%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22238%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22306%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22374%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22442%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22510%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%3Crect%20x%3D%22578%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%22600%22%20fill%3D%22%2375AADB%22%2F%3E%20%3Crect%20x%3D%22186%22%20y%3D%22448%22%20width%3D%22228%22%20height%3D%2218%22%20fill%3D%22%231A3C66%22%20opacity%3D%220.85%22%2F%3E%20%3C%2Fg%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22360%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%22150%22%20fill%3D%22%231A3C66%22%20opacity%3D%220.92%22%3E10%3C%2Ftext%3E%20%3Cpath%20d%3D%22M210%20152%20L150%20164%20L116%20252%20L186%20268%20L186%20466%20L414%20466%20L414%20268%20L484%20252%20L450%20164%20L390%20152%20L345%20152%20Q300%20200%20255%20152%20Z%22%20fill%3D%22none%22%20stroke%3D%22%231A3C66%22%20stroke-width%3D%227%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M255%20152%20Q300%20200%20345%20152%22%20fill%3D%22none%22%20stroke%3D%22%231A3C66%22%20stroke-width%3D%229%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22430%22%20width%3D%22600%22%20height%3D%22170%22%20fill%3D%22url(%23floor)%22%2F%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22528%22%20text-anchor%3D%22middle%22%20font-family%3D%22'Arial%20Black'%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2238%22%20letter-spacing%3D%222%22%20fill%3D%22%239FD0FF%22%3EARGENTINA%3C%2Ftext%3E%20%3Ctext%20x%3D%22300%22%20y%3D%22566%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20letter-spacing%3D%226%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.65%22%3E2022%3C%2Ftext%3E%3C%2Fsvg%3E", // Argentina 2022 – La Tercera
+};
+const DB = {
+    products: [
+        // Camisetas Clásicas / Retro
+        { id: 1, name: "Argentina 1986 – Edición Maradona", category: "camiseta-retro", team: "Argentina", year: 1986, price: 12500, originalPrice: 15000, image: IMG[1], images: [IMG[1]], condition: "colección", status: "usado", description: "Réplica premium de la legendaria camiseta azul y blanca con la que Maradona conquistó el mundo. Bordado original con número 10.", rating: 4.9, reviews: 128, badge: "Ícono Histórico", featured: true, stock: 3 },
+        { id: 2, name: "Brasil 1970 – Copa del Mundo México", category: "camiseta-retro", team: "Brasil", year: 1970, price: 11000, originalPrice: null, image: IMG[2], images: [IMG[2]], condition: "colección", status: "nuevo", description: "La camiseta del mejor equipo de todos los tiempos. Pelé, Jairzinho y Rivelino. Historia pura del fútbol.", rating: 4.8, reviews: 96, badge: "La Joya", featured: true, stock: 5 },
+        { id: 3, name: "AC Milan 1994 – Capello Invincible", category: "camiseta-retro", team: "AC Milan", year: 1994, price: 9800, originalPrice: 11500, image: IMG[3], images: [IMG[3]], condition: "colección", status: "usado", description: "La temporada en que el Milan de Capello no perdió un solo partido. La elegancia roja y negra en su máxima expresión.", rating: 4.7, reviews: 74, badge: "Invictos", featured: false, stock: 2 },
+        { id: 4, name: "Bayern München 1974 – Rojo Clásico", category: "camiseta-retro", team: "Bayern München", year: 1974, price: 9200, originalPrice: null, image: IMG[4], images: [IMG[4]], condition: "colección", status: "nuevo", description: "Primera Copa Europea del Bayern. Beckenbauer, Müller y una camiseta que marcó la historia bávara.", rating: 4.6, reviews: 51, badge: "Campeón Europa", featured: false, stock: 4 },
+        // Camisetas Modernas
+        { id: 5, name: "Real Madrid 2023/24 – Champions", category: "camiseta-oficial", team: "Real Madrid", year: 2024, price: 8500, originalPrice: 10000, image: IMG[5], images: [IMG[5]], condition: "excelente", status: "nuevo", description: "La camiseta con la que el Madrid conquistó su 15ª Champions League. Tela dri-fit original, con parches oficiales.", rating: 4.9, reviews: 203, badge: "La 15", featured: true, stock: 8 },
+        { id: 6, name: "Barcelona 2010/11 – La Manija", category: "camiseta-oficial", team: "Barcelona", year: 2011, price: 7800, originalPrice: null, image: IMG[6], images: [IMG[6]], condition: "excelente", status: "usado", description: "El mejor Barça de la historia. Guardiola, Messi, Xavi, Iniesta. La camiseta del sextete con parche de campeón.", rating: 4.9, reviews: 187, badge: "Sextete", featured: true, stock: 1 },
+        { id: 7, name: "Manchester United 1999 – Treble", category: "camiseta-oficial", team: "Manchester United", year: 1999, price: 8900, originalPrice: 9500, image: IMG[7], images: [IMG[7]], condition: "colección", status: "usado", description: "La noche de Camp Nou. El United de Ferguson remontó en el último minuto. La camiseta de lo imposible.", rating: 4.8, reviews: 142, badge: "Remontada", featured: false, stock: 3 },
+        { id: 8, name: "Francia 2018 – Campeones del Mundo", category: "camiseta-oficial", team: "Francia", year: 2018, price: 7200, originalPrice: 8500, image: IMG[8], images: [IMG[8]], condition: "excelente", status: "nuevo", description: "La generación dorada de Mbappé, Griezmann y Pogba. Con estampado de campeones Rusia 2018.", rating: 4.7, reviews: 115, badge: "Rusia 2018", featured: false, stock: 6 },
+        // Camisetas Edición Especial
+        { id: 9, name: "Juventus x Palace – Collab Limitada", category: "camiseta-especial", team: "Juventus", year: 2019, price: 15000, originalPrice: null, image: IMG[9], images: [IMG[9]], condition: "colección", status: "nuevo", description: "La colaboración más hype del año. Juventus x Palace Skateboards. Solo 500 unidades producidas. Numerada.", rating: 5.0, reviews: 43, badge: "500 unidades", featured: true, stock: 1 },
+        { id: 10, name: "PSG x Air Jordan – Edición Especial", category: "camiseta-especial", team: "PSG", year: 2020, price: 18000, originalPrice: 20000, image: IMG[10], images: [IMG[10]], condition: "colección", status: "nuevo", description: "Cuando el fútbol se encuentra con el streetwear. PSG x Jordan Brand en edición ultra limitada. El Swoosh meets Paris.", rating: 4.9, reviews: 67, badge: "Ultra Limitada", featured: true, stock: 2 },
+        // Pelotas Históricas
+        { id: 11, name: "Telstar 1970 – Réplica México", category: "pelota", team: "Mundial", year: 1970, price: 6500, originalPrice: 7800, image: IMG[11], images: [IMG[11]], condition: "colección", status: "nuevo", description: "La primera pelota en blanco y negro pensada para ser vista en TV. Icono absoluto del fútbol mundial.", rating: 4.8, reviews: 89, badge: "Primera en TV", featured: true, stock: 4 },
+        { id: 12, name: "Tango España 1982 – Réplica Oficial", category: "pelota", team: "Mundial", year: 1982, price: 5800, originalPrice: null, image: IMG[12], images: [IMG[12]], condition: "colección", status: "nuevo", description: "El diseño de triángulos más elegante de la historia. España 82 con el oro de Paolo Rossi eternamente grabado.", rating: 4.7, reviews: 65, badge: "Diseño Clásico", featured: false, stock: 5 },
+        { id: 13, name: "Azteca 1986 – Pelota de Maradona", category: "pelota", team: "Mundial", year: 1986, price: 7200, originalPrice: 8000, image: IMG[13], images: [IMG[13]], condition: "colección", status: "nuevo", description: "Con esta pelota Maradona hizo los dos goles del siglo. La mano de Dios y el gol del milenio. Réplica certificada.", rating: 5.0, reviews: 156, badge: "El Gol del Milenio", featured: true, stock: 3 },
+        // Accesorios / Colección
+        { id: 14, name: "Bufanda Liverpool FC – Edición Anfield", category: "accesorio", team: "Liverpool", year: 2023, price: 2800, originalPrice: 3200, image: IMG[14], images: [IMG[14]], condition: "excelente", status: "nuevo", description: "La bufanda oficial del estadio más ruidoso de Europa. You'll Never Walk Alone tejido en rojo y dorado.", rating: 4.6, reviews: 78, badge: "YNWA", featured: false, stock: 12 },
+        { id: 15, name: "Poster Champions League Final 1994", category: "coleccion", team: "Varios", year: 1994, price: 3500, originalPrice: null, image: IMG[15], images: [IMG[15]], condition: "colección", status: "usado", description: "Poster original de la final de la Champions League 1994. Impreso en papel especial. En marco de madera incluido.", rating: 4.5, reviews: 34, badge: "Original", featured: false, stock: 1 },
+        { id: 16, name: "Gorra Boca Juniors – Xeneize Premium", category: "accesorio", team: "Boca Juniors", year: 2024, price: 2200, originalPrice: 2600, image: IMG[16], images: [IMG[16]], condition: "excelente", status: "nuevo", description: "Gorra snapback premium con el escudo bordado del club más popular de Argentina. Azul y oro.", rating: 4.7, reviews: 91, badge: "Xeneize", featured: false, stock: 7 },
+        { id: 17, name: "Pin Colección Mundiales 1930-2022", category: "coleccion", team: "Varios", year: null, price: 4500, originalPrice: 5200, image: IMG[17], images: [IMG[17]], condition: "colección", status: "nuevo", description: "Set completo de 22 pins metálicos representando cada Copa del Mundo desde Uruguay 1930 hasta Qatar 2022.", rating: 4.8, reviews: 47, badge: "Set Completo", featured: false, stock: 5 },
+        { id: 18, name: "Argentina 2022 – La Tercera", category: "camiseta-oficial", team: "Argentina", year: 2022, price: 9500, originalPrice: 11000, image: IMG[18], images: [IMG[18]], condition: "excelente", status: "nuevo", description: "La camiseta con la que Messi cumplió su sueño. Qatar 2022. La tercera estrella sobre el escudo. Histórica.", rating: 5.0, reviews: 312, badge: "Qatar 2022", featured: true, stock: 10 },
+    ],
+    users: [
+        { id: 1, name: "Carlos Mendez", email: "carlos@fuchi.com", password: "1234", avatar: "https://i.pravatar.cc/100?img=8", joinDate: "2023-01-15", purchases: [1, 5, 11], favorites: [2, 9, 13], address: "Av. Libertador 1234, Buenos Aires" },
+        { id: 2, name: "María González", email: "maria@fuchi.com", password: "1234", avatar: "https://i.pravatar.cc/100?img=5", joinDate: "2023-03-22", purchases: [6, 10], favorites: [1, 18], address: "Corrientes 456, Córdoba" },
+    ],
+    reviews: [
+        { id: 1, productId: 1, userId: 2, user: "María G.", avatar: "https://i.pravatar.cc/40?img=5", rating: 5, comment: "Increíble calidad, llegó perfectamente embalada. La camiseta de Maradona es simplemente espectacular.", date: "2024-11-20" },
+        { id: 2, productId: 1, userId: 3, user: "Roberto K.", avatar: "https://i.pravatar.cc/40?img=12", rating: 5, comment: "Auténtica pieza de colección. El bordado del número 10 es impecable.", date: "2024-10-05" },
+        { id: 3, productId: 5, userId: 1, user: "Carlos M.", avatar: "https://i.pravatar.cc/40?img=8", rating: 5, comment: "La mejor camiseta del Madrid que he tenido. Los parches de campeón le dan un toque especial.", date: "2024-12-01" },
+        { id: 4, productId: 18, userId: 4, user: "Diego P.", avatar: "https://i.pravatar.cc/40?img=20", rating: 5, comment: "CAMPEONES DEL MUNDO. Esta camiseta es sagrada. La tengo enmarcada y otra para usar.", date: "2024-09-15" },
+    ],
+    testimonials: [
+        { id: 1, name: "Lucía Ramírez", avatar: "https://i.pravatar.cc/60?img=9", role: "Coleccionista", rating: 5, comment: "Fuchi cambió mi forma de coleccionar. Encontré piezas únicas que creía imposibles de conseguir." },
+        { id: 2, name: "Santiago Pérez", avatar: "https://i.pravatar.cc/60?img=15", role: "Fanático del Fútbol", rating: 5, comment: "La camiseta del 86 llegó en perfectas condiciones. El packaging es de lujo, parece un regalo." },
+        { id: 3, name: "Valentina Cruz", avatar: "https://i.pravatar.cc/60?img=11", role: "Vendedora Verificada", rating: 5, comment: "Vender mis camisetas en Fuchi fue muy fácil. Se vendieron rápido y la plataforma es confiable." },
+    ]
+};
+// ============================================================
+// PROVIDER PRINCIPAL
+// ============================================================
+function AppProvider({ children }) {
+    const [darkMode, setDarkMode] = useState(true);
+    const [cart, setCart] = useState([]);
+    const [favorites, setFavorites] = useState([9, 13]);
+    const [currentUser, setCurrentUser] = useState(null);
+    const [recentlyViewed, setRecentlyViewed] = useState([]);
+    const [notifications, setNotifications] = useState([
+        { id: 1, text: "¡Nueva camiseta retro disponible!", read: false },
+        { id: 2, text: "Tu oferta favorita baja de precio", read: false },
+        { id: 3, text: "Producto casi agotado en tu lista", read: true },
+    ]);
+    const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const unreadNotifications = notifications.filter(n => !n.read).length;
+    const addToCart = useCallback((product, qty = 1) => {
+        setCart(prev => {
+            const existing = prev.find(i => i.id === product.id);
+            if (existing)
+                return prev.map(i => i.id === product.id ? { ...i, quantity: i.quantity + qty } : i);
+            return [...prev, { ...product, quantity: qty }];
+        });
+    }, []);
+    const removeFromCart = useCallback((id) => {
+        setCart(prev => prev.filter(i => i.id !== id));
+    }, []);
+    const updateQty = useCallback((id, qty) => {
+        if (qty < 1) {
+            removeFromCart(id);
+            return;
+        }
+        setCart(prev => prev.map(i => i.id === id ? { ...i, quantity: qty } : i));
+    }, [removeFromCart]);
+    const toggleFavorite = useCallback((id) => {
+        setFavorites(prev => prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]);
+    }, []);
+    const addRecentlyViewed = useCallback((product) => {
+        setRecentlyViewed(prev => {
+            const filtered = prev.filter(p => p.id !== product.id);
+            return [product, ...filtered].slice(0, 6);
+        });
+    }, []);
+    const login = useCallback((email, password) => {
+        const user = DB.users.find(u => u.email === email && u.password === password);
+        if (user) {
+            setCurrentUser(user);
+            return true;
+        }
+        return false;
+    }, []);
+    const logout = useCallback(() => setCurrentUser(null), []);
+    return (React.createElement(AppContext.Provider, { value: { darkMode, setDarkMode, cart, cartCount, cartTotal, addToCart, removeFromCart, updateQty, favorites, toggleFavorite, currentUser, login, logout, recentlyViewed, addRecentlyViewed, notifications, unreadNotifications, products: DB.products, reviews: DB.reviews, testimonials: DB.testimonials } }, children));
+}
+const useApp = () => useContext(AppContext);
+// ============================================================
+// HELPERS
+// ============================================================
+const formatPrice = (n) => { var _a; return `$${(_a = n === null || n === void 0 ? void 0 : n.toLocaleString('es-AR')) !== null && _a !== void 0 ? _a : '0'}`; };
+const StarRating = ({ rating, size = 14 }) => (React.createElement("span", { className: "stars" }, [1, 2, 3, 4, 5].map(i => (React.createElement(Star, { key: i, size: size, className: i <= Math.round(rating) ? 'star-filled' : 'star-empty', fill: i <= Math.round(rating) ? 'currentColor' : 'none' })))));
+// ============================================================
+// TOAST NOTIFICATIONS
+// ============================================================
+function ToastManager({ toasts }) {
+    return (React.createElement("div", { className: "toast-container" }, toasts.map(t => (React.createElement("div", { key: t.id, className: `toast toast-${t.type}` },
+        React.createElement("span", { style: { fontSize: 20 } }, t.emoji),
+        React.createElement("span", { style: { fontSize: 14, color: 'var(--text-primary)' } }, t.message))))));
+}
+// ============================================================
+// PRODUCT CARD
+// ============================================================
+function ProductCard({ product, onQuickView, compact }) {
+    const { addToCart, toggleFavorite, favorites, addRecentlyViewed } = useApp();
+    const [addedToCart, setAddedToCart] = useState(false);
+    const isFav = favorites.includes(product.id);
+    const handleAdd = (e) => {
+        e.stopPropagation();
+        addToCart(product);
+        setAddedToCart(true);
+        setTimeout(() => setAddedToCart(false), 1500);
+    };
+    const handleView = () => {
+        addRecentlyViewed(product);
+        onQuickView && onQuickView(product);
+    };
+    return (React.createElement("div", { className: "card product-card animate-fadeIn", onClick: handleView, style: { display: 'flex', flexDirection: 'column' } },
+        React.createElement("div", { className: "img-wrapper", style: { position: 'relative' } },
+            React.createElement("img", { src: product.image, alt: product.name, loading: "lazy" }),
+            product.badge && (React.createElement("div", { style: { position: 'absolute', top: 10, left: 10 } },
+                React.createElement("span", { className: "badge badge-gold" },
+                    React.createElement(Award, { size: 10 }),
+                    product.badge))),
+            product.originalPrice && (React.createElement("div", { style: { position: 'absolute', top: 10, left: product.badge ? 'auto' : 10, right: product.badge ? 10 : 'auto' } },
+                React.createElement("span", { className: "badge badge-red" },
+                    "-",
+                    Math.round((1 - product.price / product.originalPrice) * 100),
+                    "%"))),
+            React.createElement("div", { className: "overlay-actions" },
+                React.createElement("button", { className: "btn btn-ghost", style: { background: 'rgba(0,0,0,0.8)', width: 36, height: 36, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 8 }, onClick: e => { e.stopPropagation(); toggleFavorite(product.id); } },
+                    React.createElement(Heart, { size: 16, fill: isFav ? '#C9A227' : 'none', color: isFav ? '#C9A227' : 'white' })),
+                React.createElement("button", { className: "btn btn-ghost", style: { background: 'rgba(0,0,0,0.8)', width: 36, height: 36, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 8 }, onClick: e => { e.stopPropagation(); handleView(); } },
+                    React.createElement(Eye, { size: 16, color: "white" })))),
+        React.createElement("div", { style: { padding: 16, display: 'flex', flexDirection: 'column', gap: 8, flex: 1 } },
+            React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
+                React.createElement("span", { className: "badge badge-white" }, product.team),
+                product.year && React.createElement("span", { style: { fontSize: 11, color: 'var(--text-muted)' } }, product.year)),
+            React.createElement("h3", { style: { fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.3, flex: 1 } }, product.name),
+            !compact && (React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                React.createElement(StarRating, { rating: product.rating }),
+                React.createElement("span", { style: { fontSize: 12, color: 'var(--text-muted)' } },
+                    "(",
+                    product.reviews,
+                    ")"))),
+            React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+                React.createElement("span", { style: { fontSize: 18, fontWeight: 800, color: 'var(--gold)' } }, formatPrice(product.price)),
+                product.originalPrice && React.createElement("span", { style: { fontSize: 12, color: 'var(--text-muted)', textDecoration: 'line-through' } }, formatPrice(product.originalPrice))),
+            React.createElement("div", { style: { display: 'flex', gap: 6, marginTop: 'auto' } },
+                React.createElement("button", { className: "btn btn-primary btn-sm", style: { flex: 1, justifyContent: 'center' }, onClick: handleAdd }, addedToCart ? React.createElement(React.Fragment, null,
+                    React.createElement(Check, { size: 14 }),
+                    " Agregado") : React.createElement(React.Fragment, null,
+                    React.createElement(ShoppingCart, { size: 14 }),
+                    " Agregar"))))));
+}
+// ============================================================
+// PRODUCT MODAL (Quick View)
+// ============================================================
+function ProductModal({ product, onClose }) {
+    var _a, _b;
+    const { addToCart, toggleFavorite, favorites, reviews } = useApp();
+    const [qty, setQty] = useState(1);
+    const [imgIdx, setImgIdx] = useState(0);
+    const [tab, setTab] = useState('info');
+    const isFav = favorites.includes(product.id);
+    const productReviews = reviews.filter(r => r.productId === product.id);
+    const handleBuyNow = () => {
+        addToCart(product, qty);
+        onClose();
+    };
+    return (React.createElement("div", { className: "overlay", onClick: onClose },
+        React.createElement("div", { className: "modal animate-fadeIn", style: { width: 900, padding: 0 }, onClick: e => e.stopPropagation() },
+            React.createElement("div", { style: { display: 'grid', gridTemplateColumns: '1fr 1fr' }, className: "modal-grid" },
+                React.createElement("div", { style: { position: 'relative', background: 'var(--surface-2)', minHeight: 400 } },
+                    React.createElement("img", { src: ((_a = product.images) === null || _a === void 0 ? void 0 : _a[imgIdx]) || product.image, alt: product.name, style: { width: '100%', height: 400, objectFit: 'cover' } }),
+                    React.createElement("button", { onClick: onClose, style: { position: 'absolute', top: 12, left: 12, background: 'rgba(0,0,0,0.6)', border: 'none', borderRadius: 8, padding: 8, cursor: 'pointer', color: 'white', display: 'flex' } },
+                        React.createElement(X, { size: 18 })),
+                    product.badge && (React.createElement("div", { style: { position: 'absolute', bottom: 12, left: 12 } },
+                        React.createElement("span", { className: "badge badge-gold" },
+                            React.createElement(Award, { size: 10 }),
+                            product.badge))),
+                    ((_b = product.images) === null || _b === void 0 ? void 0 : _b.length) > 1 && (React.createElement("div", { style: { display: 'flex', gap: 8, position: 'absolute', bottom: 12, right: 12 } }, product.images.map((_, i) => (React.createElement("button", { key: i, onClick: () => setImgIdx(i), style: { width: 8, height: 8, borderRadius: '50%', border: 'none', cursor: 'pointer', background: i === imgIdx ? 'var(--gold)' : 'rgba(255,255,255,0.4)' } })))))),
+                React.createElement("div", { style: { padding: 32, display: 'flex', flexDirection: 'column', gap: 16, overflowY: 'auto', maxHeight: 600 } },
+                    React.createElement("div", { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+                        React.createElement("span", { className: "badge badge-white" }, product.team),
+                        product.year && React.createElement("span", { className: "badge badge-white" }, product.year),
+                        React.createElement("span", { className: `badge ${product.status === 'nuevo' ? 'badge-green' : 'badge-white'}` }, product.status),
+                        React.createElement("span", { className: "badge badge-gold" }, product.condition)),
+                    React.createElement("h2", { style: { fontSize: 22, fontWeight: 800, lineHeight: 1.2, color: 'var(--text-primary)' } }, product.name),
+                    React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 10 } },
+                        React.createElement(StarRating, { rating: product.rating, size: 16 }),
+                        React.createElement("span", { style: { fontSize: 14, fontWeight: 600, color: 'var(--gold)' } }, product.rating),
+                        React.createElement("span", { style: { fontSize: 13, color: 'var(--text-muted)' } },
+                            "(",
+                            product.reviews,
+                            " rese\u00F1as)")),
+                    React.createElement("div", { style: { display: 'flex', alignItems: 'baseline', gap: 12 } },
+                        React.createElement("span", { style: { fontSize: 32, fontWeight: 900, color: 'var(--gold)' } }, formatPrice(product.price)),
+                        product.originalPrice && React.createElement("span", { style: { fontSize: 16, color: 'var(--text-muted)', textDecoration: 'line-through' } }, formatPrice(product.originalPrice))),
+                    React.createElement("div", { className: "tab-nav", style: { marginBottom: 0 } }, ['info', 'reseñas'].map(t => React.createElement("button", { key: t, className: `tab-btn ${tab === t ? 'active' : ''}`, onClick: () => setTab(t), style: { textTransform: 'capitalize' } }, t))),
+                    tab === 'info' ? (React.createElement("p", { style: { fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7 } }, product.description)) : (React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 12 } }, productReviews.length === 0 ? (React.createElement("p", { style: { color: 'var(--text-muted)', fontSize: 14 } }, "Sin rese\u00F1as todav\u00EDa.")) : productReviews.map(r => (React.createElement("div", { key: r.id, className: "review-card", style: { padding: 14 } },
+                        React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 } },
+                            React.createElement("img", { src: r.avatar, alt: r.user, style: { width: 32, height: 32, borderRadius: '50%' } }),
+                            React.createElement("div", null,
+                                React.createElement("div", { style: { fontSize: 13, fontWeight: 600 } }, r.user),
+                                React.createElement(StarRating, { rating: r.rating, size: 12 })),
+                            React.createElement("span", { style: { marginLeft: 'auto', fontSize: 11, color: 'var(--text-muted)' } }, r.date)),
+                        React.createElement("p", { style: { fontSize: 13, color: 'var(--text-secondary)' } }, r.comment)))))),
+                    React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 12, padding: '16px 0', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' } },
+                        React.createElement("span", { style: { fontSize: 13, color: 'var(--text-secondary)' } }, "Cantidad:"),
+                        React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 8, background: 'var(--surface-2)', borderRadius: 8, padding: '4px 8px' } },
+                            React.createElement("button", { className: "btn btn-ghost", style: { padding: 4 }, onClick: () => setQty(q => Math.max(1, q - 1)) },
+                                React.createElement(Minus, { size: 14 })),
+                            React.createElement("span", { style: { fontSize: 16, fontWeight: 700, minWidth: 24, textAlign: 'center' } }, qty),
+                            React.createElement("button", { className: "btn btn-ghost", style: { padding: 4 }, onClick: () => setQty(q => Math.min(product.stock, q + 1)) },
+                                React.createElement(Plus, { size: 14 }))),
+                        React.createElement("span", { style: { fontSize: 12, color: 'var(--text-muted)' } },
+                            product.stock,
+                            " disponibles")),
+                    React.createElement("div", { style: { display: 'flex', gap: 10 } },
+                        React.createElement("button", { className: "btn btn-gold btn-lg", style: { flex: 1, justifyContent: 'center' }, onClick: handleBuyNow },
+                            React.createElement(Zap, { size: 16 }),
+                            " Comprar ahora"),
+                        React.createElement("button", { className: "btn btn-outline", style: { padding: '12px 16px' }, onClick: () => toggleFavorite(product.id) },
+                            React.createElement(Heart, { size: 16, fill: isFav ? 'var(--gold)' : 'none', color: isFav ? 'var(--gold)' : 'currentColor' }))),
+                    React.createElement("div", { style: { display: 'flex', gap: 12 } },
+                        React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' } },
+                            React.createElement(Shield, { size: 12, color: "var(--green)" }),
+                            " Pago seguro garantizado"),
+                        React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' } },
+                            React.createElement(Package, { size: 12, color: "var(--green)" }),
+                            " Env\u00EDo en 24-48hs")))))));
+}
+// ============================================================
+// NAVBAR
+// ============================================================
+function Navbar({ onNavigate, page }) {
+    const { darkMode, setDarkMode, cartCount, favorites, unreadNotifications, currentUser } = useApp();
+    const [searchQuery, setSearchQuery] = useState('');
+    const [searchResults, setSearchResults] = useState([]);
+    const [showSearch, setShowSearch] = useState(false);
+    const { products } = useApp();
+    const navLinks = [
+        { id: 'home', label: 'Inicio' },
+        { id: 'catalog', label: 'Catálogo' },
+        { id: 'retro', label: 'Retro' },
+        { id: 'pelotas', label: 'Pelotas' },
+        { id: 'coleccion', label: 'Colección' },
+    ];
+    useEffect(() => {
+        if (searchQuery.length > 1) {
+            const results = products.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                p.team.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 5);
+            setSearchResults(results);
+        }
+        else
+            setSearchResults([]);
+    }, [searchQuery, products]);
+    return (React.createElement("nav", null,
+        React.createElement("div", { style: { maxWidth: 1400, margin: '0 auto', padding: '0 24px', height: 64, display: 'flex', alignItems: 'center', gap: 24 } },
+            React.createElement("button", { onClick: () => onNavigate('home'), style: { display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 'none', cursor: 'pointer' } },
+                React.createElement("div", { style: { width: 36, height: 36, background: 'var(--green)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 } },
+                    React.createElement("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none" },
+                        React.createElement("circle", { cx: "12", cy: "12", r: "10", fill: "white", opacity: "0.2" }),
+                        React.createElement("path", { d: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l7 4.5-7 4.5z", fill: "white" }))),
+                React.createElement("span", { className: "font-display", style: { fontSize: 26, color: 'var(--text-primary)', letterSpacing: 2 } }, "FUCHI")),
+            React.createElement("div", { style: { display: 'flex', gap: 4, flex: 1 }, className: "hide-mobile" }, navLinks.map(l => (React.createElement("button", { key: l.id, onClick: () => onNavigate(l.id), className: "btn btn-ghost", style: { fontSize: 14, fontWeight: page === l.id ? 600 : 400, color: page === l.id ? 'var(--green)' : 'var(--text-secondary)', padding: '8px 14px' } }, l.label)))),
+            React.createElement("div", { style: { position: 'relative' }, className: "hide-mobile" },
+                showSearch ? (React.createElement("div", { style: { display: 'flex', alignItems: 'center', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 12px', width: 280 } },
+                    React.createElement(Search, { size: 16, color: "var(--text-muted)" }),
+                    React.createElement("input", { value: searchQuery, onChange: e => setSearchQuery(e.target.value), autoFocus: true, placeholder: "Buscar camisetas, equipos...", onBlur: () => setTimeout(() => { setShowSearch(false); setSearchQuery(''); }, 200), style: { border: 'none', background: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 14, marginLeft: 8, width: '100%', fontFamily: 'Inter' } }))) : (React.createElement("button", { className: "btn btn-ghost", onClick: () => setShowSearch(true) },
+                    React.createElement(Search, { size: 18 }))),
+                searchResults.length > 0 && (React.createElement("div", { style: { position: 'absolute', top: '100%', right: 0, width: 320, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, marginTop: 8, overflow: 'hidden', boxShadow: '0 16px 48px rgba(0,0,0,0.5)', zIndex: 200 } }, searchResults.map(p => (React.createElement("button", { key: p.id, onClick: () => { onNavigate('catalog'); setSearchResults([]); setShowSearch(false); }, style: { display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', width: '100%', background: 'none', border: 'none', cursor: 'pointer', borderBottom: '1px solid var(--border)' } },
+                    React.createElement("img", { src: p.image, alt: p.name, style: { width: 40, height: 40, borderRadius: 6, objectFit: 'cover' } }),
+                    React.createElement("div", { style: { textAlign: 'left' } },
+                        React.createElement("div", { style: { fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' } }, p.name),
+                        React.createElement("div", { style: { fontSize: 12, color: 'var(--gold)' } }, formatPrice(p.price))))))))),
+            React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 4 } },
+                React.createElement("button", { className: "btn btn-ghost", onClick: () => setDarkMode(!darkMode), title: "Modo" }, darkMode ? React.createElement(Sun, { size: 18 }) : React.createElement(Moon, { size: 18 })),
+                React.createElement("div", { style: { position: 'relative' } },
+                    React.createElement("button", { className: "btn btn-ghost", onClick: () => onNavigate('notifications') },
+                        React.createElement(Bell, { size: 18 }),
+                        unreadNotifications > 0 && (React.createElement("span", { style: { position: 'absolute', top: 4, right: 4, width: 14, height: 14, background: 'var(--red)', borderRadius: '50%', fontSize: 9, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' } }, unreadNotifications)))),
+                React.createElement("button", { className: "btn btn-ghost", onClick: () => onNavigate('favorites'), style: { position: 'relative' } },
+                    React.createElement(Heart, { size: 18 }),
+                    favorites.length > 0 && (React.createElement("span", { style: { position: 'absolute', top: 4, right: 4, width: 14, height: 14, background: 'var(--gold)', borderRadius: '50%', fontSize: 9, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000' } }, favorites.length))),
+                React.createElement("button", { className: "btn btn-ghost", onClick: () => onNavigate('cart'), style: { position: 'relative' } },
+                    React.createElement(ShoppingCart, { size: 18 }),
+                    cartCount > 0 && (React.createElement("span", { style: { position: 'absolute', top: 4, right: 4, width: 14, height: 14, background: 'var(--green)', borderRadius: '50%', fontSize: 9, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' } }, cartCount))),
+                React.createElement("button", { className: "btn btn-ghost", onClick: () => onNavigate(currentUser ? 'profile' : 'login') }, currentUser ? (React.createElement("img", { src: currentUser.avatar, alt: "", style: { width: 28, height: 28, borderRadius: '50%', border: '2px solid var(--green)' } })) : React.createElement(User, { size: 18 }))))));
+}
+// ============================================================
+// HOME PAGE
+// ============================================================
+function HomePage({ onNavigate, onQuickView }) {
+    const { products, testimonials } = useApp();
+    const featured = products.filter(p => p.featured).slice(0, 6);
+    const retro = products.filter(p => p.category === 'camiseta-retro').slice(0, 4);
+    const pelotas = products.filter(p => p.category === 'pelota').slice(0, 3);
+    const [heroSlide, setHeroSlide] = useState(0);
+    const heroItems = [
+        { title: "LA HISTORIA DEL", subtitle: "FÚTBOL EN TUS MANOS", desc: "Camisetas retro, pelotas históricas y objetos únicos de colección", cta: "Explorar catálogo", bg: "#0D1A0D", accent: "#2D6A2D", img: "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=1200&q=90" },
+        { title: "PIEZAS", subtitle: "LEGENDARIAS", desc: "Las camisetas más icónicas de la historia del fútbol mundial", cta: "Ver camisetas retro", bg: "#1A0A00", accent: "#C9A227", img: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=1200&q=90" },
+        { title: "MUNDIALES", subtitle: "INMORTALES", desc: "Pelotas históricas de los torneos más emocionantes del mundo", cta: "Ver pelotas", bg: "#0A001A", accent: "#2D6A2D", img: "https://images.unsplash.com/photo-1614632537423-1e6c2e7b0aae?w=1200&q=90" },
+    ];
+    useEffect(() => {
+        const t = setInterval(() => setHeroSlide(s => (s + 1) % heroItems.length), 5000);
+        return () => clearInterval(t);
+    }, []);
+    const categories = [
+        { id: 'camiseta-oficial', label: 'Camisetas Oficiales', icon: '⚽', count: products.filter(p => p.category === 'camiseta-oficial').length, color: '#2D6A2D' },
+        { id: 'camiseta-retro', label: 'Retro & Clásicas', icon: '🏆', count: products.filter(p => p.category === 'camiseta-retro').length, color: '#C9A227' },
+        { id: 'camiseta-especial', label: 'Edición Especial', icon: '⭐', count: products.filter(p => p.category === 'camiseta-especial').length, color: '#8B45FF' },
+        { id: 'pelota', label: 'Pelotas Históricas', icon: '⚽', count: products.filter(p => p.category === 'pelota').length, color: '#E74C3C' },
+        { id: 'accesorio', label: 'Accesorios', icon: '🎿', count: products.filter(p => p.category === 'accesorio').length, color: '#3498DB' },
+        { id: 'coleccion', label: 'Colección', icon: '🗂️', count: products.filter(p => p.category === 'coleccion').length, color: '#E67E22' },
+    ];
+    const hero = heroItems[heroSlide];
+    return (React.createElement("div", null,
+        React.createElement("section", { className: "hero-section net-pattern", style: { background: `linear-gradient(135deg, ${hero.bg} 0%, #0A0A0A 100%)`, minHeight: '100vh', position: 'relative', display: 'flex', alignItems: 'center' } },
+            React.createElement("div", { className: "hero-accent", style: { width: 600, height: 600, background: hero.accent, opacity: 0.08, top: -100, right: -100 } }),
+            React.createElement("div", { className: "hero-accent", style: { width: 300, height: 300, background: hero.accent, opacity: 0.05, bottom: 100, left: 100 } }),
+            React.createElement("div", { className: "hero-inner", style: { maxWidth: 1400, margin: '0 auto', padding: '80px 24px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 60, alignItems: 'center', width: '100%' } },
+                React.createElement("div", { style: { animation: 'fadeIn 0.8s ease' } },
+                    React.createElement("div", { className: "section-tag" },
+                        React.createElement(Globe, { size: 12 }),
+                        "FUCHI MARKETPLACE"),
+                    React.createElement("h1", { className: "font-display", style: { fontSize: 'clamp(48px, 8vw, 96px)', lineHeight: 0.95, color: 'var(--text-primary)', marginBottom: 24 } },
+                        hero.title,
+                        React.createElement("br", null),
+                        React.createElement("span", { className: "gradient-text" }, hero.subtitle)),
+                    React.createElement("p", { style: { fontSize: 18, color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: 36, maxWidth: 480 } }, hero.desc),
+                    React.createElement("div", { style: { display: 'flex', gap: 16, flexWrap: 'wrap' } },
+                        React.createElement("button", { className: "btn btn-primary btn-lg", onClick: () => onNavigate('catalog') },
+                            hero.cta,
+                            " ",
+                            React.createElement(ArrowRight, { size: 18 })),
+                        React.createElement("button", { className: "btn btn-outline btn-lg", onClick: () => onNavigate('sell') }, "Vender ahora")),
+                    React.createElement("div", { style: { display: 'flex', gap: 36, marginTop: 48 } }, [['10K+', 'Productos'], ['4.9', 'Valoración'], ['50K+', 'Usuarios']].map(([n, l]) => (React.createElement("div", { key: l },
+                        React.createElement("div", { className: "font-display gradient-text", style: { fontSize: 36 } }, n),
+                        React.createElement("div", { style: { fontSize: 13, color: 'var(--text-muted)' } }, l)))))),
+                React.createElement("div", { style: { position: 'relative' }, className: "hide-mobile" },
+                    React.createElement("div", { style: { borderRadius: 24, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', boxShadow: '0 40px 120px rgba(0,0,0,0.6)', animation: 'fadeIn 0.8s ease 0.2s both' } },
+                        React.createElement("img", { src: hero.img, alt: "Hero", style: { width: '100%', height: 480, objectFit: 'cover', display: 'block' } })),
+                    React.createElement("div", { style: { position: 'absolute', bottom: -20, left: -20, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: '14px 20px', boxShadow: '0 16px 40px rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', gap: 12 } },
+                        React.createElement("div", { style: { width: 44, height: 44, background: 'rgba(201,162,39,0.15)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' } },
+                            React.createElement(Award, { size: 22, color: "var(--gold)" })),
+                        React.createElement("div", null,
+                            React.createElement("div", { style: { fontSize: 12, color: 'var(--text-muted)' } }, "Verificado por expertos"),
+                            React.createElement("div", { style: { fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' } }, "100% Aut\u00E9ntico"))),
+                    React.createElement("div", { style: { display: 'flex', gap: 8, position: 'absolute', bottom: -50, right: 0 } }, heroItems.map((_, i) => (React.createElement("button", { key: i, onClick: () => setHeroSlide(i), style: { width: i === heroSlide ? 24 : 8, height: 8, borderRadius: 4, border: 'none', background: i === heroSlide ? 'var(--green)' : 'rgba(255,255,255,0.2)', cursor: 'pointer', transition: 'all 0.3s' } }))))))),
+        React.createElement("section", { style: { padding: '80px 24px', maxWidth: 1400, margin: '0 auto' } },
+            React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 40, flexWrap: 'wrap', gap: 16 } },
+                React.createElement("div", null,
+                    React.createElement("div", { className: "section-tag" }, "EXPLORAR"),
+                    React.createElement("h2", { className: "font-display", style: { fontSize: 40 } }, "CATEGOR\u00CDAS")),
+                React.createElement("button", { className: "btn btn-outline btn-sm", onClick: () => onNavigate('catalog') },
+                    "Ver todo ",
+                    React.createElement(ArrowRight, { size: 14 }))),
+            React.createElement("div", { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16 } }, categories.map(cat => (React.createElement("button", { key: cat.id, onClick: () => onNavigate('catalog'), style: { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 24, cursor: 'pointer', textAlign: 'center', transition: 'all 0.3s', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }, onMouseEnter: e => { e.currentTarget.style.borderColor = cat.color; e.currentTarget.style.background = `${cat.color}10`; e.currentTarget.style.transform = 'translateY(-4px)'; }, onMouseLeave: e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--surface)'; e.currentTarget.style.transform = 'none'; } },
+                React.createElement("span", { style: { fontSize: 36 } }, cat.icon),
+                React.createElement("span", { style: { fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' } }, cat.label),
+                React.createElement("span", { style: { fontSize: 12, color: 'var(--text-muted)' } },
+                    cat.count,
+                    " productos")))))),
+        React.createElement("section", { style: { padding: '0 24px 80px', maxWidth: 1400, margin: '0 auto' } },
+            React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 40, flexWrap: 'wrap', gap: 16 } },
+                React.createElement("div", null,
+                    React.createElement("div", { className: "section-tag" },
+                        React.createElement(TrendingUp, { size: 12 }),
+                        "TENDENCIAS"),
+                    React.createElement("h2", { className: "font-display", style: { fontSize: 40 } }, "PRODUCTOS DESTACADOS")),
+                React.createElement("button", { className: "btn btn-outline btn-sm", onClick: () => onNavigate('catalog') },
+                    "Ver todos ",
+                    React.createElement(ArrowRight, { size: 14 }))),
+            React.createElement("div", { className: "product-grid" }, featured.map(p => React.createElement(ProductCard, { key: p.id, product: p, onQuickView: onQuickView })))),
+        React.createElement("section", { style: { background: 'var(--gray-900)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)', padding: '80px 24px' } },
+            React.createElement("div", { style: { maxWidth: 1400, margin: '0 auto' } },
+                React.createElement("div", { className: "retro-grid", style: { display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 60, alignItems: 'center' } },
+                    React.createElement("div", null,
+                        React.createElement("div", { className: "section-tag" },
+                            React.createElement(Clock, { size: 12 }),
+                            "RETRO"),
+                        React.createElement("h2", { className: "font-display", style: { fontSize: 52, lineHeight: 0.95 } },
+                            "CAMISETAS",
+                            React.createElement("br", null),
+                            React.createElement("span", { className: "gradient-text" }, "HIST\u00D3RICAS")),
+                        React.createElement("p", { style: { fontSize: 16, color: 'var(--text-secondary)', lineHeight: 1.7, marginTop: 20, marginBottom: 32 } }, "Las prendas m\u00E1s ic\u00F3nicas del f\u00FAtbol mundial, cuidadosamente seleccionadas para los verdaderos coleccionistas."),
+                        React.createElement("button", { className: "btn btn-outline", onClick: () => onNavigate('retro') },
+                            "Ver colecci\u00F3n retro ",
+                            React.createElement(ArrowRight, { size: 16 }))),
+                    React.createElement("div", { className: "scroll-row" }, retro.map(p => (React.createElement("div", { key: p.id, style: { minWidth: 220, flex: '0 0 220px' } },
+                        React.createElement(ProductCard, { product: p, onQuickView: onQuickView, compact: true })))))))),
+        React.createElement("section", { style: { padding: '80px 24px', maxWidth: 1400, margin: '0 auto' } },
+            React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 40, flexWrap: 'wrap', gap: 16 } },
+                React.createElement("div", null,
+                    React.createElement("div", { className: "section-tag" }, "MUNDIALES"),
+                    React.createElement("h2", { className: "font-display", style: { fontSize: 40 } }, "PELOTAS HIST\u00D3RICAS")),
+                React.createElement("button", { className: "btn btn-outline btn-sm", onClick: () => onNavigate('pelotas') },
+                    "Ver todas ",
+                    React.createElement(ArrowRight, { size: 14 }))),
+            React.createElement("div", { className: "pelotas-grid", style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 } }, pelotas.map((p, i) => (React.createElement("div", { key: p.id, className: "card", style: { overflow: 'hidden', cursor: 'pointer', position: 'relative' }, onClick: () => onQuickView(p) },
+                React.createElement("img", { src: p.image, alt: p.name, style: { width: '100%', height: 200, objectFit: 'cover' } }),
+                React.createElement("div", { style: { padding: 20 } },
+                    React.createElement("div", { className: "badge badge-gold", style: { marginBottom: 8 } },
+                        React.createElement(Award, { size: 10 }),
+                        p.badge),
+                    React.createElement("h3", { style: { fontSize: 16, fontWeight: 700, marginBottom: 4 } }, p.name),
+                    React.createElement("div", { style: { fontSize: 20, fontWeight: 800, color: 'var(--gold)' } }, formatPrice(p.price)))))))),
+        React.createElement("section", { style: { background: 'linear-gradient(135deg, var(--green) 0%, #1A3D1A 100%)', padding: '80px 24px', textAlign: 'center' } },
+            React.createElement("div", { style: { maxWidth: 700, margin: '0 auto' } },
+                React.createElement("h2", { className: "font-display", style: { fontSize: 48, color: 'white', marginBottom: 16 } }, "\u00BFTEN\u00C9S ALGO PARA VENDER?"),
+                React.createElement("p", { style: { fontSize: 18, color: 'rgba(255,255,255,0.8)', marginBottom: 32 } }, "Public\u00E1 tus camisetas, pelotas y coleccionables en Fuchi y lleg\u00E1 a miles de fan\u00E1ticos del f\u00FAtbol."),
+                React.createElement("button", { className: "btn btn-gold btn-lg", onClick: () => onNavigate('sell') },
+                    "Publicar ahora ",
+                    React.createElement(ArrowRight, { size: 18 })))),
+        React.createElement("section", { style: { padding: '80px 24px', maxWidth: 1400, margin: '0 auto' } },
+            React.createElement("div", { style: { textAlign: 'center', marginBottom: 48 } },
+                React.createElement("div", { className: "section-tag", style: { justifyContent: 'center' } }, "COMUNIDAD"),
+                React.createElement("h2", { className: "font-display", style: { fontSize: 40 } }, "LO QUE DICEN NUESTROS USUARIOS")),
+            React.createElement("div", { className: "testimonials-grid", style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 } }, testimonials.map(t => (React.createElement("div", { key: t.id, className: "card", style: { padding: 28 } },
+                React.createElement(StarRating, { rating: t.rating, size: 18 }),
+                React.createElement("p", { style: { fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.7, margin: '16px 0' } },
+                    "\"",
+                    t.comment,
+                    "\""),
+                React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 12 } },
+                    React.createElement("img", { src: t.avatar, alt: t.name, style: { width: 44, height: 44, borderRadius: '50%' } }),
+                    React.createElement("div", null,
+                        React.createElement("div", { style: { fontWeight: 700, fontSize: 14 } }, t.name),
+                        React.createElement("div", { style: { fontSize: 12, color: 'var(--text-muted)' } }, t.role))))))))));
+}
+// ============================================================
+// CATALOG PAGE
+// ============================================================
+function CatalogPage({ onQuickView, filterCategory }) {
+    const { products } = useApp();
+    const [filters, setFilters] = useState({ category: filterCategory || 'all', team: 'all', status: 'all', priceMax: 20000, sort: 'featured' });
+    const [search, setSearch] = useState('');
+    const [showFilters, setShowFilters] = useState(true);
+    useEffect(() => {
+        setFilters(f => ({ ...f, category: filterCategory || 'all' }));
+    }, [filterCategory]);
+    const categories = [
+        { id: 'all', label: 'Todos' },
+        { id: 'camiseta-oficial', label: 'Oficiales' },
+        { id: 'camiseta-retro', label: 'Retro' },
+        { id: 'camiseta-especial', label: 'Especiales' },
+        { id: 'pelota', label: 'Pelotas' },
+        { id: 'accesorio', label: 'Accesorios' },
+        { id: 'coleccion', label: 'Colección' },
+    ];
+    const teams = ['all', ...new Set(products.map(p => p.team))];
+    const filtered = useMemo(() => {
+        let result = products.filter(p => {
+            if (filters.category !== 'all' && p.category !== filters.category)
+                return false;
+            if (filters.team !== 'all' && p.team !== filters.team)
+                return false;
+            if (filters.status !== 'all' && p.status !== filters.status)
+                return false;
+            if (p.price > filters.priceMax)
+                return false;
+            if (search && !p.name.toLowerCase().includes(search.toLowerCase()) && !p.team.toLowerCase().includes(search.toLowerCase()))
+                return false;
+            return true;
+        });
+        if (filters.sort === 'price-asc')
+            result = [...result].sort((a, b) => a.price - b.price);
+        if (filters.sort === 'price-desc')
+            result = [...result].sort((a, b) => b.price - a.price);
+        if (filters.sort === 'rating')
+            result = [...result].sort((a, b) => b.rating - a.rating);
+        return result;
+    }, [products, filters, search]);
+    return (React.createElement("div", { style: { padding: '100px 24px 60px', maxWidth: 1400, margin: '0 auto' } },
+        React.createElement("div", { style: { marginBottom: 32 } },
+            React.createElement("h1", { className: "font-display", style: { fontSize: 48 } }, "CAT\u00C1LOGO"),
+            React.createElement("p", { style: { color: 'var(--text-secondary)', marginTop: 8 } },
+                filtered.length,
+                " productos encontrados")),
+        React.createElement("div", { style: { display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' } },
+            React.createElement("div", { style: { display: 'flex', alignItems: 'center', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 14px', flex: 1, minWidth: 200 } },
+                React.createElement(Search, { size: 16, color: "var(--text-muted)" }),
+                React.createElement("input", { value: search, onChange: e => setSearch(e.target.value), placeholder: "Buscar productos...", style: { border: 'none', background: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 14, marginLeft: 8, width: '100%', fontFamily: 'Inter' } })),
+            React.createElement("select", { value: filters.sort, onChange: e => setFilters(f => ({ ...f, sort: e.target.value })), className: "input-field", style: { width: 'auto', cursor: 'pointer' } },
+                React.createElement("option", { value: "featured" }, "Destacados"),
+                React.createElement("option", { value: "price-asc" }, "Precio: menor a mayor"),
+                React.createElement("option", { value: "price-desc" }, "Precio: mayor a menor"),
+                React.createElement("option", { value: "rating" }, "Mejor calificados")),
+            React.createElement("button", { className: "btn btn-outline btn-sm", onClick: () => setShowFilters(!showFilters) },
+                React.createElement(Filter, { size: 14 }),
+                " Filtros")),
+        React.createElement("div", { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 } }, categories.map(c => (React.createElement("button", { key: c.id, className: `chip ${filters.category === c.id ? 'active' : ''}`, onClick: () => setFilters(f => ({ ...f, category: c.id })) }, c.label)))),
+        React.createElement("div", { className: "catalog-layout", style: { display: 'grid', gridTemplateColumns: showFilters ? '240px 1fr' : '1fr', gap: 32 } },
+            showFilters && (React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 24 }, className: "hide-mobile" },
+                React.createElement("div", { className: "card", style: { padding: 20 } },
+                    React.createElement("h3", { style: { fontSize: 14, fontWeight: 700, marginBottom: 16, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-secondary)' } }, "Equipo / Selecci\u00F3n"),
+                    React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 8 } }, teams.slice(0, 10).map(t => (React.createElement("button", { key: t, onClick: () => setFilters(f => ({ ...f, team: t })), style: { display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', padding: '6px 0', color: filters.team === t ? 'var(--green)' : 'var(--text-secondary)', fontSize: 13, fontWeight: filters.team === t ? 600 : 400, fontFamily: 'Inter', textAlign: 'left' } },
+                        React.createElement("div", { style: { width: 6, height: 6, borderRadius: '50%', background: filters.team === t ? 'var(--green)' : 'transparent', border: '1px solid currentColor', flexShrink: 0 } }),
+                        t === 'all' ? 'Todos los equipos' : t))))),
+                React.createElement("div", { className: "card", style: { padding: 20 } },
+                    React.createElement("h3", { style: { fontSize: 14, fontWeight: 700, marginBottom: 16, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-secondary)' } }, "Estado"),
+                    ['all', 'nuevo', 'usado'].map(s => (React.createElement("button", { key: s, onClick: () => setFilters(f => ({ ...f, status: s })), style: { display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', padding: '6px 0', color: filters.status === s ? 'var(--green)' : 'var(--text-secondary)', fontSize: 13, fontWeight: filters.status === s ? 600 : 400, fontFamily: 'Inter', width: '100%' } },
+                        React.createElement("div", { style: { width: 6, height: 6, borderRadius: '50%', background: filters.status === s ? 'var(--green)' : 'transparent', border: '1px solid currentColor' } }),
+                        s === 'all' ? 'Todos' : s.charAt(0).toUpperCase() + s.slice(1))))),
+                React.createElement("div", { className: "card", style: { padding: 20 } },
+                    React.createElement("h3", { style: { fontSize: 14, fontWeight: 700, marginBottom: 16, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-secondary)' } }, "Precio m\u00E1ximo"),
+                    React.createElement("input", { type: "range", min: 1000, max: 20000, step: 500, value: filters.priceMax, onChange: e => setFilters(f => ({ ...f, priceMax: +e.target.value })) }),
+                    React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 12, color: 'var(--text-muted)' } },
+                        React.createElement("span", null, "$1.000"),
+                        React.createElement("span", { style: { color: 'var(--gold)', fontWeight: 700 } }, formatPrice(filters.priceMax)))))),
+            React.createElement("div", null, filtered.length === 0 ? (React.createElement("div", { style: { textAlign: 'center', padding: '80px 20px', color: 'var(--text-muted)' } },
+                React.createElement("div", { style: { fontSize: 48, marginBottom: 16 } }, "\u26BD"),
+                React.createElement("h3", { style: { fontSize: 20, marginBottom: 8 } }, "Sin resultados"),
+                React.createElement("p", null, "Prob\u00E1 con otros filtros o b\u00FAsqueda"))) : (React.createElement("div", { className: "product-grid" }, filtered.map(p => React.createElement(ProductCard, { key: p.id, product: p, onQuickView: onQuickView }))))))));
+}
+// ============================================================
+// CART PAGE
+// ============================================================
+function CartPage({ onNavigate }) {
+    const { cart, updateQty, removeFromCart, cartTotal } = useApp();
+    const [step, setStep] = useState(1); // 1=cart, 2=checkout, 3=confirm
+    const [payMethod, setPayMethod] = useState('card');
+    const [ordered, setOrdered] = useState(false);
+    if (ordered) {
+        return (React.createElement("div", { style: { padding: '120px 24px', maxWidth: 600, margin: '0 auto', textAlign: 'center' } },
+            React.createElement("div", { style: { width: 80, height: 80, background: 'rgba(45,106,45,0.15)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' } },
+                React.createElement(Check, { size: 40, color: "var(--green)" })),
+            React.createElement("h2", { className: "font-display", style: { fontSize: 48, marginBottom: 16 } }, "\u00A1COMPRA EXITOSA!"),
+            React.createElement("p", { style: { color: 'var(--text-secondary)', fontSize: 16, marginBottom: 32 } }, "Tu pedido fue procesado. Recibir\u00E1s un email con el seguimiento en breve."),
+            React.createElement("button", { className: "btn btn-primary btn-lg", onClick: () => onNavigate('home') }, "Volver al inicio")));
+    }
+    return (React.createElement("div", { style: { padding: '100px 24px 60px', maxWidth: 1200, margin: '0 auto' } },
+        React.createElement("h1", { className: "font-display", style: { fontSize: 48, marginBottom: 32 } }, step === 1 ? 'CARRITO' : step === 2 ? 'CHECKOUT' : 'CONFIRMACIÓN'),
+        React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 0, marginBottom: 40, maxWidth: 400 } }, ['Carrito', 'Pago', 'Confirmación'].map((s, i) => (React.createElement("div", { key: i, style: { display: 'flex', alignItems: 'center', flex: i < 2 ? 1 : 0 } },
+            React.createElement("div", { style: { width: 28, height: 28, borderRadius: '50%', background: step > i ? 'var(--green)' : 'var(--surface-2)', border: `2px solid ${step > i ? 'var(--green)' : step === i + 1 ? 'var(--green)' : 'var(--border)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: step > i ? 'white' : step === i + 1 ? 'var(--green)' : 'var(--text-muted)', flexShrink: 0 } }, step > i + 1 ? React.createElement(Check, { size: 14 }) : i + 1),
+            React.createElement("span", { style: { fontSize: 12, marginLeft: 8, color: step === i + 1 ? 'var(--text-primary)' : 'var(--text-muted)', whiteSpace: 'nowrap', marginRight: 8 } }, s),
+            i < 2 && React.createElement("div", { style: { flex: 1, height: 1, background: step > i + 1 ? 'var(--green)' : 'var(--border)', marginRight: 8 } }))))),
+        cart.length === 0 ? (React.createElement("div", { style: { textAlign: 'center', padding: '80px 20px' } },
+            React.createElement(ShoppingCart, { size: 64, color: "var(--text-muted)", style: { margin: '0 auto 16px', display: 'block' } }),
+            React.createElement("h3", { style: { fontSize: 24, marginBottom: 8 } }, "Tu carrito est\u00E1 vac\u00EDo"),
+            React.createElement("p", { style: { color: 'var(--text-secondary)', marginBottom: 24 } }, "Agreg\u00E1 productos del cat\u00E1logo"),
+            React.createElement("button", { className: "btn btn-primary", onClick: () => onNavigate('catalog') }, "Explorar cat\u00E1logo"))) : (React.createElement("div", { className: "cart-layout", style: { display: 'grid', gridTemplateColumns: '1fr 380px', gap: 32, alignItems: 'start' } },
+            React.createElement("div", null,
+                step === 1 && (React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 16 } }, cart.map(item => (React.createElement("div", { key: item.id, className: "card cart-item", style: { display: 'flex', alignItems: 'center', gap: 20, padding: 20 } },
+                    React.createElement("img", { src: item.image, alt: item.name, style: { width: 80, height: 80, borderRadius: 8, objectFit: 'cover', flexShrink: 0 } }),
+                    React.createElement("div", { style: { flex: 1 } },
+                        React.createElement("div", { className: "badge badge-white", style: { marginBottom: 6 } }, item.team),
+                        React.createElement("h3", { style: { fontSize: 15, fontWeight: 700, marginBottom: 4 } }, item.name),
+                        React.createElement("div", { style: { fontSize: 18, fontWeight: 800, color: 'var(--gold)' } }, formatPrice(item.price))),
+                    React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 8, background: 'var(--surface-2)', borderRadius: 8, padding: '4px 10px' } },
+                        React.createElement("button", { className: "btn btn-ghost", style: { padding: 4 }, onClick: () => updateQty(item.id, item.quantity - 1) },
+                            React.createElement(Minus, { size: 14 })),
+                        React.createElement("span", { style: { fontSize: 15, fontWeight: 700, minWidth: 20, textAlign: 'center' } }, item.quantity),
+                        React.createElement("button", { className: "btn btn-ghost", style: { padding: 4 }, onClick: () => updateQty(item.id, item.quantity + 1) },
+                            React.createElement(Plus, { size: 14 }))),
+                    React.createElement("button", { className: "btn btn-ghost", onClick: () => removeFromCart(item.id) },
+                        React.createElement(Trash2, { size: 16, color: "var(--red)" }))))))),
+                step === 2 && (React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 24 } },
+                    React.createElement("div", { className: "card", style: { padding: 24 } },
+                        React.createElement("h3", { style: { fontSize: 16, fontWeight: 700, marginBottom: 20 } }, "Direcci\u00F3n de env\u00EDo"),
+                        React.createElement("div", { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 } },
+                            React.createElement("input", { className: "input-field", placeholder: "Nombre" }),
+                            React.createElement("input", { className: "input-field", placeholder: "Apellido" }),
+                            React.createElement("input", { className: "input-field", placeholder: "Direcci\u00F3n", style: { gridColumn: 'span 2' } }),
+                            React.createElement("input", { className: "input-field", placeholder: "Ciudad" }),
+                            React.createElement("input", { className: "input-field", placeholder: "C\u00F3digo Postal" }))),
+                    React.createElement("div", { className: "card", style: { padding: 24 } },
+                        React.createElement("h3", { style: { fontSize: 16, fontWeight: 700, marginBottom: 20 } }, "M\u00E9todo de pago"),
+                        React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 12 } }, [
+                            { id: 'card', icon: React.createElement(CreditCard, { size: 18 }), label: 'Tarjeta de crédito/débito' },
+                            { id: 'transfer', icon: React.createElement(Building2, { size: 18 }), label: 'Transferencia bancaria' },
+                            { id: 'wallet', icon: React.createElement(Smartphone, { size: 18 }), label: 'Billetera virtual (MP, Uala)' },
+                        ].map(m => (React.createElement("button", { key: m.id, onClick: () => setPayMethod(m.id), style: { display: 'flex', alignItems: 'center', gap: 14, padding: '14px 18px', border: `2px solid ${payMethod === m.id ? 'var(--green)' : 'var(--border)'}`, borderRadius: 10, background: payMethod === m.id ? 'rgba(45,106,45,0.08)' : 'transparent', cursor: 'pointer', color: 'var(--text-primary)', fontFamily: 'Inter', fontSize: 14, fontWeight: payMethod === m.id ? 600 : 400, transition: 'all 0.2s' } },
+                            React.createElement("span", { style: { color: payMethod === m.id ? 'var(--green)' : 'var(--text-muted)' } }, m.icon),
+                            m.label,
+                            payMethod === m.id && React.createElement(Check, { size: 16, color: "var(--green)", style: { marginLeft: 'auto' } }))))),
+                        payMethod === 'card' && (React.createElement("div", { style: { marginTop: 20, display: 'flex', flexDirection: 'column', gap: 12 } },
+                            React.createElement("input", { className: "input-field", placeholder: "N\u00FAmero de tarjeta" }),
+                            React.createElement("div", { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 } },
+                                React.createElement("input", { className: "input-field", placeholder: "MM/AA" }),
+                                React.createElement("input", { className: "input-field", placeholder: "CVV" })))))))),
+            React.createElement("div", { className: "order-summary", style: { position: 'sticky', top: 90 } },
+                React.createElement("div", { className: "card", style: { padding: 24 } },
+                    React.createElement("h3", { style: { fontSize: 16, fontWeight: 700, marginBottom: 20 } }, "Resumen del pedido"),
+                    React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 } }, cart.map(i => (React.createElement("div", { key: i.id, style: { display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--text-secondary)' } },
+                        React.createElement("span", null,
+                            i.name.substring(0, 30),
+                            "\u2026 x",
+                            i.quantity),
+                        React.createElement("span", { style: { color: 'var(--text-primary)', fontWeight: 600 } }, formatPrice(i.price * i.quantity)))))),
+                    React.createElement("div", { style: { borderTop: '1px solid var(--border)', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 8 } },
+                        React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'var(--text-secondary)' } },
+                            React.createElement("span", null, "Subtotal"),
+                            React.createElement("span", null, formatPrice(cartTotal))),
+                        React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'var(--text-secondary)' } },
+                            React.createElement("span", null, "Env\u00EDo"),
+                            React.createElement("span", { style: { color: 'var(--green)' } }, "Gratis")),
+                        React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', fontSize: 20, fontWeight: 800, marginTop: 8 } },
+                            React.createElement("span", null, "Total"),
+                            React.createElement("span", { style: { color: 'var(--gold)' } }, formatPrice(cartTotal)))),
+                    React.createElement("button", { className: "btn btn-gold btn-lg btn-full", style: { marginTop: 20 }, onClick: () => { if (step < 2)
+                            setStep(s => s + 1);
+                        else
+                            setOrdered(true); } },
+                        step === 1 ? 'Continuar al pago' : 'Confirmar compra',
+                        " ",
+                        React.createElement(ArrowRight, { size: 16 })),
+                    step > 1 && React.createElement("button", { className: "btn btn-outline btn-full", style: { marginTop: 10 }, onClick: () => setStep(s => s - 1) }, "Volver"),
+                    React.createElement("div", { style: { display: 'flex', justifyContent: 'center', gap: 16, marginTop: 16 } },
+                        React.createElement(Shield, { size: 14, color: "var(--green)" }),
+                        React.createElement("span", { style: { fontSize: 12, color: 'var(--text-muted)' } }, "Pago 100% seguro y encriptado"))))))));
+}
+// ============================================================
+// AUTH PAGE
+// ============================================================
+function AuthPage({ onNavigate }) {
+    const { login } = useApp();
+    const [mode, setMode] = useState('login');
+    const [email, setEmail] = useState('carlos@fuchi.com');
+    const [password, setPassword] = useState('1234');
+    const [name, setName] = useState('');
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+    const handleSubmit = async () => {
+        setLoading(true);
+        setError('');
+        await new Promise(r => setTimeout(r, 800));
+        if (mode === 'login') {
+            const ok = login(email, password);
+            if (ok)
+                onNavigate('profile');
+            else
+                setError('Email o contraseña incorrectos');
+        }
+        else {
+            if (!name || !email || !password) {
+                setError('Completá todos los campos');
+                setLoading(false);
+                return;
+            }
+            onNavigate('home');
+        }
+        setLoading(false);
+    };
+    return (React.createElement("div", { style: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '80px 24px', background: 'linear-gradient(135deg, #0A0A0A 0%, #0D1A0D 100%)' } },
+        React.createElement("div", { className: "card animate-fadeIn", style: { width: '100%', maxWidth: 440, padding: 40 } },
+            React.createElement("div", { style: { textAlign: 'center', marginBottom: 32 } },
+                React.createElement("div", { style: { width: 52, height: 52, background: 'var(--green)', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' } },
+                    React.createElement("svg", { width: "28", height: "28", viewBox: "0 0 24 24", fill: "none" },
+                        React.createElement("path", { d: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l7 4.5-7 4.5z", fill: "white" }))),
+                React.createElement("h2", { className: "font-display", style: { fontSize: 36 } }, "FUCHI"),
+                React.createElement("p", { style: { color: 'var(--text-muted)', fontSize: 14 } }, mode === 'login' ? 'Ingresá a tu cuenta' : 'Creá tu cuenta gratis')),
+            React.createElement("div", { className: "tab-nav" },
+                React.createElement("button", { className: `tab-btn ${mode === 'login' ? 'active' : ''}`, onClick: () => setMode('login') }, "Iniciar sesi\u00F3n"),
+                React.createElement("button", { className: `tab-btn ${mode === 'register' ? 'active' : ''}`, onClick: () => setMode('register') }, "Registrarse")),
+            React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 14 } },
+                mode === 'register' && React.createElement("input", { className: "input-field", placeholder: "Nombre completo", value: name, onChange: e => setName(e.target.value) }),
+                React.createElement("input", { className: "input-field", placeholder: "Email", type: "email", value: email, onChange: e => setEmail(e.target.value) }),
+                React.createElement("input", { className: "input-field", placeholder: "Contrase\u00F1a", type: "password", value: password, onChange: e => setPassword(e.target.value) }),
+                error && React.createElement("div", { style: { color: '#E74C3C', fontSize: 13, padding: '8px 12px', background: 'rgba(231,76,60,0.1)', borderRadius: 6, border: '1px solid rgba(231,76,60,0.2)' } }, error),
+                React.createElement("button", { className: "btn btn-primary btn-lg btn-full", onClick: handleSubmit, disabled: loading }, loading ? React.createElement("div", { className: "loader", style: { width: 20, height: 20, borderWidth: 2 } }) : mode === 'login' ? 'Ingresar' : 'Crear cuenta'),
+                mode === 'login' && (React.createElement("div", { style: { textAlign: 'center', padding: '8px', background: 'var(--surface-2)', borderRadius: 8, fontSize: 12, color: 'var(--text-muted)' } }, "Demo: carlos@fuchi.com / 1234"))))));
+}
+// ============================================================
+// PROFILE PAGE
+// ============================================================
+function ProfilePage({ onNavigate }) {
+    const { currentUser, logout, products, favorites } = useApp();
+    const [tab, setTab] = useState('purchases');
+    useEffect(() => {
+        if (!currentUser)
+            onNavigate('login');
+    }, [currentUser]);
+    if (!currentUser)
+        return null;
+    const favProducts = products.filter(p => favorites.includes(p.id));
+    const purchaseProducts = products.filter(p => currentUser.purchases.includes(p.id));
+    return (React.createElement("div", { style: { padding: '100px 24px 60px', maxWidth: 1100, margin: '0 auto' } },
+        React.createElement("div", { className: "card profile-header", style: { padding: 32, marginBottom: 32, display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' } },
+            React.createElement("img", { src: currentUser.avatar, alt: "", style: { width: 80, height: 80, borderRadius: '50%', border: '3px solid var(--green)' } }),
+            React.createElement("div", { style: { flex: 1, minWidth: 200 } },
+                React.createElement("h2", { style: { fontSize: 24, fontWeight: 800 } }, currentUser.name),
+                React.createElement("p", { style: { color: 'var(--text-muted)', fontSize: 14 } }, currentUser.email),
+                React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 13, color: 'var(--text-secondary)' } },
+                    React.createElement(MapPin, { size: 14, color: "var(--green)" }),
+                    " ",
+                    currentUser.address)),
+            React.createElement("div", { style: { display: 'flex', gap: 8 } },
+                React.createElement("button", { className: "btn btn-outline btn-sm" },
+                    React.createElement(Settings, { size: 14 }),
+                    " Configurar"),
+                React.createElement("button", { className: "btn btn-ghost btn-sm", onClick: () => { logout(); onNavigate('home'); } },
+                    React.createElement(LogOut, { size: 14 }),
+                    " Salir"))),
+        React.createElement("div", { className: "profile-stats", style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 32 } }, [
+            { label: 'Compras', value: purchaseProducts.length, icon: React.createElement(Package, { size: 20, color: "var(--green)" }) },
+            { label: 'Favoritos', value: favProducts.length, icon: React.createElement(Heart, { size: 20, color: "var(--gold)" }) },
+            { label: 'Ventas', value: 2, icon: React.createElement(TrendingUp, { size: 20, color: "#8B45FF" }) },
+        ].map(s => (React.createElement("div", { key: s.label, className: "stat-card" },
+            React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' } },
+                React.createElement("div", null,
+                    React.createElement("div", { style: { fontSize: 32, fontWeight: 900, color: 'var(--text-primary)' } }, s.value),
+                    React.createElement("div", { style: { fontSize: 13, color: 'var(--text-muted)' } }, s.label)),
+                React.createElement("div", { style: { padding: 8, background: 'var(--surface-2)', borderRadius: 8 } }, s.icon)))))),
+        React.createElement("div", { className: "tab-nav" }, ['purchases', 'favorites', 'settings'].map(t => (React.createElement("button", { key: t, className: `tab-btn ${tab === t ? 'active' : ''}`, onClick: () => setTab(t) }, t === 'purchases' ? 'Mis compras' : t === 'favorites' ? 'Favoritos' : 'Configuración')))),
+        tab === 'purchases' && (React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 16 } }, purchaseProducts.map(p => (React.createElement("div", { key: p.id, className: "card", style: { display: 'flex', alignItems: 'center', gap: 20, padding: 20, flexWrap: 'wrap' } },
+            React.createElement("img", { src: p.image, alt: p.name, style: { width: 64, height: 64, borderRadius: 8, objectFit: 'cover' } }),
+            React.createElement("div", { style: { flex: 1, minWidth: 150 } },
+                React.createElement("div", { style: { fontSize: 14, fontWeight: 700 } }, p.name),
+                React.createElement("div", { style: { fontSize: 12, color: 'var(--text-muted)', marginTop: 2 } },
+                    p.team,
+                    " \u00B7 ",
+                    p.year)),
+            React.createElement("div", null,
+                React.createElement("div", { style: { fontSize: 18, fontWeight: 800, color: 'var(--gold)' } }, formatPrice(p.price)),
+                React.createElement("span", { className: "badge badge-green", style: { marginTop: 4 } },
+                    React.createElement(Check, { size: 10 }),
+                    "Entregado"))))))),
+        tab === 'favorites' && (React.createElement("div", { className: "product-grid" }, favProducts.map(p => React.createElement(ProductCard, { key: p.id, product: p, onQuickView: () => { } })))),
+        tab === 'settings' && (React.createElement("div", { className: "card", style: { padding: 28 } },
+            React.createElement("h3", { style: { fontSize: 16, fontWeight: 700, marginBottom: 20 } }, "Informaci\u00F3n personal"),
+            React.createElement("div", { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }, className: "settings-grid" },
+                React.createElement("div", null,
+                    React.createElement("label", { style: { fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 6 } }, "Nombre"),
+                    React.createElement("input", { className: "input-field", defaultValue: currentUser.name })),
+                React.createElement("div", null,
+                    React.createElement("label", { style: { fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 6 } }, "Email"),
+                    React.createElement("input", { className: "input-field", defaultValue: currentUser.email })),
+                React.createElement("div", { style: { gridColumn: 'span 2' } },
+                    React.createElement("label", { style: { fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 6 } }, "Direcci\u00F3n"),
+                    React.createElement("input", { className: "input-field", defaultValue: currentUser.address }))),
+            React.createElement("button", { className: "btn btn-primary btn-sm", style: { marginTop: 20 } },
+                React.createElement(Check, { size: 14 }),
+                " Guardar cambios")))));
+}
+// ============================================================
+// SELL PAGE
+// ============================================================
+function SellPage({ onNavigate }) {
+    const [published, setPublished] = useState(false);
+    const [form, setForm] = useState({ name: '', category: 'camiseta-oficial', team: '', year: '', price: '', condition: 'excelente', status: 'nuevo', description: '' });
+    const update = (k, v) => setForm(f => ({ ...f, [k]: v }));
+    if (published) {
+        return (React.createElement("div", { style: { padding: '120px 24px', maxWidth: 600, margin: '0 auto', textAlign: 'center' } },
+            React.createElement("div", { style: { width: 80, height: 80, background: 'rgba(45,106,45,0.15)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' } },
+                React.createElement(Check, { size: 40, color: "var(--green)" })),
+            React.createElement("h2", { className: "font-display", style: { fontSize: 48, marginBottom: 16 } }, "\u00A1PUBLICADO!"),
+            React.createElement("p", { style: { color: 'var(--text-secondary)', marginBottom: 32 } }, "Tu producto ya est\u00E1 visible en el cat\u00E1logo de Fuchi."),
+            React.createElement("div", { style: { display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' } },
+                React.createElement("button", { className: "btn btn-primary", onClick: () => onNavigate('catalog') }, "Ver cat\u00E1logo"),
+                React.createElement("button", { className: "btn btn-outline", onClick: () => { setPublished(false); setForm({ name: '', category: 'camiseta-oficial', team: '', year: '', price: '', condition: 'excelente', status: 'nuevo', description: '' }); } }, "Nueva publicaci\u00F3n"))));
+    }
+    return (React.createElement("div", { style: { padding: '100px 24px 60px', maxWidth: 800, margin: '0 auto' } },
+        React.createElement("div", { style: { marginBottom: 40 } },
+            React.createElement("div", { className: "section-tag" }, "VENDEDORES"),
+            React.createElement("h1", { className: "font-display", style: { fontSize: 48 } }, "PUBLICAR PRODUCTO"),
+            React.createElement("p", { style: { color: 'var(--text-secondary)', marginTop: 8 } }, "Lleg\u00E1 a miles de fan\u00E1ticos del f\u00FAtbol")),
+        React.createElement("div", { className: "card", style: { padding: 32 } },
+            React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 20 } },
+                React.createElement("div", { className: "sell-form-grid", style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 } },
+                    React.createElement("div", { style: { gridColumn: 'span 2' } },
+                        React.createElement("label", { style: { fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 8 } }, "Nombre del producto *"),
+                        React.createElement("input", { className: "input-field", placeholder: "Ej: Argentina 1986 - Camiseta Maradona", value: form.name, onChange: e => update('name', e.target.value) })),
+                    React.createElement("div", null,
+                        React.createElement("label", { style: { fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 8 } }, "Categor\u00EDa *"),
+                        React.createElement("select", { className: "input-field", value: form.category, onChange: e => update('category', e.target.value), style: { cursor: 'pointer' } },
+                            React.createElement("option", { value: "camiseta-oficial" }, "Camiseta Oficial"),
+                            React.createElement("option", { value: "camiseta-retro" }, "Camiseta Retro"),
+                            React.createElement("option", { value: "camiseta-especial" }, "Edici\u00F3n Especial"),
+                            React.createElement("option", { value: "pelota" }, "Pelota"),
+                            React.createElement("option", { value: "accesorio" }, "Accesorio"),
+                            React.createElement("option", { value: "coleccion" }, "Coleccionable"))),
+                    React.createElement("div", null,
+                        React.createElement("label", { style: { fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 8 } }, "Equipo / Selecci\u00F3n *"),
+                        React.createElement("input", { className: "input-field", placeholder: "Ej: Argentina, Real Madrid...", value: form.team, onChange: e => update('team', e.target.value) })),
+                    React.createElement("div", null,
+                        React.createElement("label", { style: { fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 8 } }, "A\u00F1o / Temporada"),
+                        React.createElement("input", { className: "input-field", placeholder: "Ej: 1986, 2022/23...", value: form.year, onChange: e => update('year', e.target.value) })),
+                    React.createElement("div", null,
+                        React.createElement("label", { style: { fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 8 } }, "Precio (ARS) *"),
+                        React.createElement("input", { className: "input-field", type: "number", placeholder: "15000", value: form.price, onChange: e => update('price', e.target.value) })),
+                    React.createElement("div", null,
+                        React.createElement("label", { style: { fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 8 } }, "Estado"),
+                        React.createElement("select", { className: "input-field", value: form.status, onChange: e => update('status', e.target.value), style: { cursor: 'pointer' } },
+                            React.createElement("option", { value: "nuevo" }, "Nuevo"),
+                            React.createElement("option", { value: "usado" }, "Usado"))),
+                    React.createElement("div", null,
+                        React.createElement("label", { style: { fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 8 } }, "Condici\u00F3n"),
+                        React.createElement("select", { className: "input-field", value: form.condition, onChange: e => update('condition', e.target.value), style: { cursor: 'pointer' } },
+                            React.createElement("option", { value: "colecci\u00F3n" }, "Colecci\u00F3n"),
+                            React.createElement("option", { value: "excelente" }, "Excelente"),
+                            React.createElement("option", { value: "buena" }, "Buena"))),
+                    React.createElement("div", { style: { gridColumn: 'span 2' } },
+                        React.createElement("label", { style: { fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 8 } }, "Descripci\u00F3n"),
+                        React.createElement("textarea", { className: "input-field", rows: 4, placeholder: "Describ\u00ED la historia del producto, su estado, caracter\u00EDsticas especiales...", value: form.description, onChange: e => update('description', e.target.value), style: { resize: 'vertical' } })),
+                    React.createElement("div", { style: { gridColumn: 'span 2' } },
+                        React.createElement("label", { style: { fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 8 } }, "Fotos"),
+                        React.createElement("div", { style: { border: '2px dashed var(--border)', borderRadius: 12, padding: 40, textAlign: 'center', cursor: 'pointer', transition: 'all 0.2s' }, onMouseEnter: e => e.currentTarget.style.borderColor = 'var(--green)', onMouseLeave: e => e.currentTarget.style.borderColor = 'var(--border)' },
+                            React.createElement(Upload, { size: 32, color: "var(--text-muted)", style: { margin: '0 auto 12px', display: 'block' } }),
+                            React.createElement("p", { style: { fontSize: 14, color: 'var(--text-secondary)' } }, "Hac\u00E9 clic o arrastr\u00E1 tus fotos aqu\u00ED"),
+                            React.createElement("p", { style: { fontSize: 12, color: 'var(--text-muted)', marginTop: 4 } }, "Hasta 8 im\u00E1genes \u00B7 JPG, PNG \u00B7 M\u00E1x 10MB")))),
+                React.createElement("div", { style: { display: 'flex', gap: 12, paddingTop: 8, borderTop: '1px solid var(--border)', flexWrap: 'wrap' } },
+                    React.createElement("button", { className: "btn btn-outline", onClick: () => onNavigate('home') }, "Cancelar"),
+                    React.createElement("button", { className: "btn btn-primary", style: { flex: 1, justifyContent: 'center' }, onClick: () => { if (form.name && form.team && form.price)
+                            setPublished(true); } },
+                        React.createElement(Tag, { size: 16 }),
+                        " Publicar producto")))),
+        React.createElement("div", { style: { marginTop: 32 } },
+            React.createElement("h3", { style: { fontSize: 16, fontWeight: 700, marginBottom: 16 } }, "Tu panel de vendedor"),
+            React.createElement("div", { className: "seller-stats-grid", style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 } }, [
+                { label: 'Productos activos', value: '2', icon: React.createElement(Package, { size: 18, color: "var(--green)" }), trend: '+1 este mes' },
+                { label: 'Ventas totales', value: '$24.500', icon: React.createElement(BarChart2, { size: 18, color: "var(--gold)" }), trend: '+12% vs mes anterior' },
+                { label: 'Calificación', value: '4.9★', icon: React.createElement(Star, { size: 18, color: "#8B45FF" }), trend: '15 reseñas' },
+            ].map(s => (React.createElement("div", { key: s.label, className: "stat-card" },
+                React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 } },
+                    React.createElement("div", { style: { padding: 8, background: 'var(--surface-2)', borderRadius: 8 } }, s.icon)),
+                React.createElement("div", { style: { fontSize: 24, fontWeight: 900 } }, s.value),
+                React.createElement("div", { style: { fontSize: 12, color: 'var(--text-muted)', marginTop: 2 } }, s.label),
+                React.createElement("div", { style: { fontSize: 11, color: 'var(--green)', marginTop: 4 } }, s.trend))))))));
+}
+// ============================================================
+// FAVORITES PAGE
+// ============================================================
+function FavoritesPage({ onQuickView }) {
+    const { products, favorites } = useApp();
+    const favProducts = products.filter(p => favorites.includes(p.id));
+    return (React.createElement("div", { style: { padding: '100px 24px 60px', maxWidth: 1400, margin: '0 auto' } },
+        React.createElement("div", { style: { marginBottom: 32 } },
+            React.createElement("div", { className: "section-tag" }, "TUS FAVORITOS"),
+            React.createElement("h1", { className: "font-display", style: { fontSize: 48 } }, "LISTA DE DESEOS"),
+            React.createElement("p", { style: { color: 'var(--text-secondary)', marginTop: 8 } },
+                favProducts.length,
+                " productos guardados")),
+        favProducts.length === 0 ? (React.createElement("div", { style: { textAlign: 'center', padding: '80px 20px' } },
+            React.createElement(Heart, { size: 64, color: "var(--text-muted)", style: { margin: '0 auto 16px', display: 'block' } }),
+            React.createElement("h3", { style: { fontSize: 24, marginBottom: 8 } }, "No ten\u00E9s favoritos"),
+            React.createElement("p", { style: { color: 'var(--text-secondary)', marginBottom: 24 } }, "Guard\u00E1 los productos que te gusten"))) : (React.createElement("div", { className: "product-grid" }, favProducts.map(p => React.createElement(ProductCard, { key: p.id, product: p, onQuickView: onQuickView }))))));
+}
+// ============================================================
+// NOTIFICATIONS PAGE
+// ============================================================
+function NotificationsPage() {
+    const { notifications } = useApp();
+    return (React.createElement("div", { style: { padding: '100px 24px 60px', maxWidth: 700, margin: '0 auto' } },
+        React.createElement("h1", { className: "font-display", style: { fontSize: 48, marginBottom: 32 } }, "NOTIFICACIONES"),
+        React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 12 } }, notifications.map(n => (React.createElement("div", { key: n.id, className: "card", style: { padding: 20, display: 'flex', alignItems: 'center', gap: 16, borderLeft: n.read ? '3px solid var(--border)' : '3px solid var(--green)' } },
+            React.createElement("div", { style: { width: 10, height: 10, borderRadius: '50%', background: n.read ? 'var(--gray-600)' : 'var(--green)', flexShrink: 0 } }),
+            React.createElement("span", { style: { fontSize: 14, color: n.read ? 'var(--text-secondary)' : 'var(--text-primary)' } }, n.text),
+            React.createElement(Bell, { size: 16, color: n.read ? 'var(--text-muted)' : 'var(--green)', style: { marginLeft: 'auto', flexShrink: 0 } })))))));
+}
+// ============================================================
+// FOOTER
+// ============================================================
+function Footer({ onNavigate }) {
+    return (React.createElement("footer", null,
+        React.createElement("div", { style: { maxWidth: 1400, margin: '0 auto', padding: '60px 24px 32px' } },
+            React.createElement("div", { className: "footer-grid", style: { display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: 48, marginBottom: 48 } },
+                React.createElement("div", null,
+                    React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 } },
+                        React.createElement("div", { style: { width: 36, height: 36, background: 'var(--green)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' } },
+                            React.createElement("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none" },
+                                React.createElement("path", { d: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l7 4.5-7 4.5z", fill: "white" }))),
+                        React.createElement("span", { className: "font-display", style: { fontSize: 26, color: 'var(--text-primary)' } }, "FUCHI")),
+                    React.createElement("p", { style: { fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7, maxWidth: 280 } }, "La historia del f\u00FAtbol en tus manos. Camisetas retro, pelotas hist\u00F3ricas y coleccionables \u00FAnicos.")),
+                [
+                    { title: 'Explorar', links: [['Catálogo', 'catalog'], ['Retro', 'retro'], ['Pelotas', 'pelotas'], ['Colección', 'coleccion']] },
+                    { title: 'Cuenta', links: [['Mi perfil', 'profile'], ['Mis compras', 'profile'], ['Favoritos', 'favorites'], ['Vender', 'sell']] },
+                    { title: 'Ayuda', links: [['Cómo comprar', 'home'], ['Cómo vender', 'sell'], ['Autenticidad', 'home'], ['Contacto', 'home']] },
+                ].map(col => (React.createElement("div", { key: col.title },
+                    React.createElement("h4", { style: { fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: 16 } }, col.title),
+                    React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 10 } }, col.links.map(([label, page]) => (React.createElement("button", { key: label, onClick: () => onNavigate(page), style: { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: 14, fontFamily: 'Inter', textAlign: 'left', padding: 0, transition: 'color 0.2s' }, onMouseEnter: e => e.currentTarget.style.color = 'var(--green)', onMouseLeave: e => e.currentTarget.style.color = 'var(--text-secondary)' }, label)))))))),
+            React.createElement("div", { style: { borderTop: '1px solid var(--border)', paddingTop: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 } },
+                React.createElement("span", { style: { fontSize: 13, color: 'var(--text-muted)' } }, "\u00A9 2024 Fuchi. Todos los derechos reservados."),
+                React.createElement("div", { style: { display: 'flex', gap: 8 } },
+                    React.createElement("span", { className: "badge badge-green" },
+                        React.createElement(Shield, { size: 10 }),
+                        " Pago seguro"),
+                    React.createElement("span", { className: "badge badge-gold" },
+                        React.createElement(Award, { size: 10 }),
+                        " Autenticidad garantizada"))))));
+}
+// ============================================================
+// MAIN APP
+// ============================================================
+function FuchiApp() {
+    const [page, setPage] = useState('home');
+    const [filterCategory, setFilterCategory] = useState(null);
+    const [quickViewProduct, setQuickViewProduct] = useState(null);
+    const [toasts, setToasts] = useState([]);
+    const { darkMode } = useApp();
+    const navigate = useCallback((p) => {
+        setPage(p);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, []);
+    const handleQuickView = useCallback((product) => {
+        setQuickViewProduct(product);
+    }, []);
+    useEffect(() => {
+        document.body.className = darkMode ? '' : 'light-mode';
+    }, [darkMode]);
+    const renderPage = () => {
+        switch (page) {
+            case 'home': return React.createElement(HomePage, { onNavigate: navigate, onQuickView: handleQuickView });
+            case 'catalog': return React.createElement(CatalogPage, { onQuickView: handleQuickView, filterCategory: null });
+            case 'retro': return React.createElement(CatalogPage, { onQuickView: handleQuickView, filterCategory: "camiseta-retro" });
+            case 'pelotas': return React.createElement(CatalogPage, { onQuickView: handleQuickView, filterCategory: "pelota" });
+            case 'coleccion': return React.createElement(CatalogPage, { onQuickView: handleQuickView, filterCategory: "coleccion" });
+            case 'cart': return React.createElement(CartPage, { onNavigate: navigate });
+            case 'login': return React.createElement(AuthPage, { onNavigate: navigate });
+            case 'profile': return React.createElement(ProfilePage, { onNavigate: navigate });
+            case 'sell': return React.createElement(SellPage, { onNavigate: navigate });
+            case 'favorites': return React.createElement(FavoritesPage, { onQuickView: handleQuickView });
+            case 'notifications': return React.createElement(NotificationsPage, null);
+            default: return React.createElement(HomePage, { onNavigate: navigate, onQuickView: handleQuickView });
+        }
+    };
+    return (React.createElement("div", { className: "fuchi-app" },
+        React.createElement(Navbar, { onNavigate: navigate, page: page }),
+        React.createElement("main", null, renderPage()),
+        React.createElement(Footer, { onNavigate: navigate }),
+        quickViewProduct && (React.createElement(ProductModal, { product: quickViewProduct, onClose: () => setQuickViewProduct(null) })),
+        React.createElement(ToastManager, { toasts: toasts })));
+}
+// ============================================================
+// RENDER RAÍZ
+// ============================================================
+function App() {
+    return (React.createElement(AppProvider, null,
+        React.createElement(FuchiApp, null)));
+}
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(App, null));
+// Quita la pantalla de carga inicial una vez que React montó la app
+const initialLoader = document.getElementById('initial-loader');
+if (initialLoader)
+    initialLoader.remove();
+</script>
+
+<style>
+  /* Ajustes responsive adicionales específicos de la versión HTML */
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr !important; }
+    .retro-grid { grid-template-columns: 1fr !important; }
+    .pelotas-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    .testimonials-grid { grid-template-columns: 1fr !important; }
+    .footer-grid { grid-template-columns: 1fr 1fr !important; }
+    .catalog-layout { grid-template-columns: 1fr !important; }
+    .cart-layout { grid-template-columns: 1fr !important; }
+    .order-summary { position: static !important; }
+    .profile-stats { grid-template-columns: 1fr !important; }
+    .seller-stats-grid { grid-template-columns: 1fr !important; }
+    .modal-grid { grid-template-columns: 1fr !important; }
+  }
+  @media (max-width: 600px) {
+    .pelotas-grid { grid-template-columns: 1fr !important; }
+    .footer-grid { grid-template-columns: 1fr !important; }
+    .sell-form-grid { grid-template-columns: 1fr !important; }
+    .sell-form-grid > div[style*="span 2"] { grid-column: span 1 !important; }
+    .settings-grid { grid-template-columns: 1fr !important; }
+    .settings-grid > div[style*="span 2"] { grid-column: span 1 !important; }
+    .cart-item { flex-wrap: wrap; }
+    .profile-header { text-align: center; justify-content: center; }
+  }
+</style>
+
+</body>
+</html>
